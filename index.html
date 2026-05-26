@@ -181,7 +181,7 @@
     }
 
     .ticket {
-      width: 680px;
+      width: 720px;
       max-width: 100%;
       background:
         linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.98)),
@@ -194,8 +194,8 @@
 
     .ticket-horizontal {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 190px;
-      min-height: 330px;
+      grid-template-columns: minmax(0, 1fr) 196px;
+      min-height: 292px;
     }
 
     .ticket-cut {
@@ -240,6 +240,11 @@
       background:
         radial-gradient(circle at 50% 18%, rgba(36,88,211,0.10), transparent 34%),
         #ffffff;
+    }
+
+    .ticket-pill {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.10);
     }
 
     .pack-macro {
@@ -424,13 +429,13 @@
       }
 
       .ticket {
-        width: min(100%, 620px);
+        width: min(100%, 350px);
         border-radius: 18px;
       }
 
       .ticket-horizontal {
-        grid-template-columns: minmax(0, 1fr) 132px;
-        min-height: 230px;
+        grid-template-columns: 1fr;
+        min-height: 0;
       }
 
       .ticket .ticket-hero,
@@ -452,8 +457,17 @@
       }
 
       .ticket-qr-panel {
-        border-left: 1px dashed rgba(15, 23, 42, 0.18);
+        border-left: 0;
+        border-top: 1px dashed rgba(15, 23, 42, 0.18);
         padding: 0.7rem !important;
+      }
+
+      .ticket-mobile-qr-row {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.75rem;
+        text-align: left;
+        align-items: center;
       }
 
       .math-watermark {
@@ -1548,6 +1562,10 @@
       return [...student.packs].sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate))[0] || null;
     }
 
+    function studentAdjustments(student) {
+      return Array.isArray(student.adjustments) ? student.adjustments : [];
+    }
+
     function allPacks() {
       return state.students.flatMap((student) => student.packs.map((pack) => ({ ...pack, studentId: student.id, studentName: student.fullName })));
     }
@@ -2165,7 +2183,7 @@
         <div class="ticket-horizontal">
           <div class="ticket-hero flex flex-col p-5 text-white">
             <div class="relative z-10 flex items-start justify-between gap-3">
-              <div>
+              <div class="min-w-0">
                 <p class="ticket-micro text-[10px] font-black uppercase text-white/60">Matematiks Clases · Access Pass</p>
                 <h4 class="mt-2 text-3xl font-black leading-none">Voucher académico</h4>
                 <p class="mt-2 text-sm font-bold text-white/78">Control de asistencia y saldo de clases</p>
@@ -2176,7 +2194,7 @@
             <div class="relative z-10 mt-4 grid gap-2">
               <div class="rounded-2xl bg-white/12 p-3 ring-1 ring-white/20">
                 <p class="ticket-micro text-[10px] font-black uppercase text-white/55">Plan contratado</p>
-                <p class="mt-1 text-lg font-black">${sanitize(pack.packLabel)}</p>
+                <p class="mt-1 truncate text-lg font-black">${sanitize(pack.packLabel)}</p>
               </div>
               <div class="grid grid-cols-2 gap-2 text-slate-950">
                 <div class="ticket-chip rounded-2xl p-3">
@@ -2199,19 +2217,19 @@
           </div>
 
           <div class="ticket-qr-panel ticket-body flex flex-col items-center justify-center p-5 text-center">
-            <div class="rounded-[24px] bg-white p-3 shadow-soft ring-1 ring-blue-100">
-              <div id="${targetId}Qr" class="mx-auto grid min-h-[136px] w-[136px] place-items-center rounded-2xl border border-line bg-white p-2"></div>
+            <div class="rounded-[22px] bg-white p-2.5 shadow-soft ring-1 ring-blue-100">
+              <div id="${targetId}Qr" class="mx-auto grid min-h-[128px] w-[128px] place-items-center rounded-2xl border border-line bg-white p-2"></div>
             </div>
             <p class="ticket-micro mt-3 text-[10px] font-black uppercase text-slate-400">QR asistencia</p>
-            <p class="ticket-micro mt-2 break-all text-[9px] font-bold text-slate-500">${sanitize(pack.id)}</p>
+            <p class="ticket-micro mt-2 max-w-[150px] break-all text-[9px] font-bold leading-4 text-slate-500">${sanitize(pack.id)}</p>
             <p class="mt-3 rounded-2xl bg-slate-900 px-3 py-2 text-[11px] font-black text-white">Presentar al iniciar</p>
           </div>
         </div>
       `;
       new QRCode(document.getElementById(`${targetId}Qr`), {
         text: pack.voucherCode,
-        width: 116,
-        height: 116,
+        width: 108,
+        height: 108,
         colorDark: "#10225f",
         colorLight: "#ffffff"
       });
@@ -2245,6 +2263,28 @@
             <div class="rounded-lg border border-line bg-white p-4">
               <p class="font-black">Packs</p>
               <div class="mt-3 grid gap-2">${student.packs.filter((pack) => !pack.hidden).map((pack) => `<div class="rounded-lg bg-slate-50 p-3 text-sm"><strong>${sanitize(pack.packLabel)}</strong> · ${money.format(pack.amount)} · ${formatDate(pack.purchaseDate)}</div>`).join("") || "Sin packs visibles"}</div>
+            </div>
+            <div class="rounded-lg border border-line bg-white p-4">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p class="font-black">Ajuste manual de clases</p>
+                  <p class="mt-1 text-sm text-slate-500">Suma o resta clases sin vender un pack.</p>
+                </div>
+                <span class="rounded-lg bg-blue-50 px-3 py-2 text-sm font-black text-brand">Saldo: ${student.remainingClasses}</span>
+              </div>
+              <form class="mt-4 grid gap-3 sm:grid-cols-[120px_minmax(0,1fr)_auto]" data-adjust-student="${student.id}">
+                <input name="delta" class="field" type="number" step="1" placeholder="+2 / -1" required />
+                <input name="reason" class="field" placeholder="Motivo: recupero, error de carga, promo..." required />
+                <button class="btn btn-dark" type="submit"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i>Ajustar</button>
+              </form>
+              <div class="mt-3 grid gap-2">
+                ${studentAdjustments(student).slice(0, 6).map((item) => `
+                  <div class="rounded-lg bg-slate-50 p-3 text-sm">
+                    <strong class="${item.delta >= 0 ? "text-emerald-700" : "text-red-700"}">${item.delta >= 0 ? "+" : ""}${item.delta} clase${Math.abs(item.delta) === 1 ? "" : "s"}</strong>
+                    <span class="text-slate-500"> · ${sanitize(item.reason)} · ${formatDate(item.date, true)}</span>
+                  </div>
+                `).join("") || `<div class="rounded-lg bg-slate-50 p-3 text-sm font-bold text-slate-500">Sin ajustes manuales.</div>`}
+              </div>
             </div>
             <div class="rounded-lg border border-line bg-white p-4">
               <p class="font-black">Asistencias</p>
@@ -2541,7 +2581,8 @@
         remainingClasses: 0,
         createdAt: new Date().toISOString(),
         packs: [],
-        attendance: []
+        attendance: [],
+        adjustments: []
       });
       event.currentTarget.reset();
       refreshUI();
@@ -2647,6 +2688,34 @@
       if (!confirm("Ocultar esta asistencia del historial visible?")) return;
       entry.hidden = true;
       refreshUI();
+    }
+
+    function handleManualAdjustment(event) {
+      event.preventDefault();
+      const form = event.target;
+      const student = getStudentById(form.dataset.adjustStudent);
+      if (!student) return;
+      const data = new FormData(form);
+      const delta = Number(data.get("delta"));
+      const reason = String(data.get("reason") || "").trim();
+      if (!Number.isInteger(delta) || delta === 0 || !reason) {
+        alert("Cargá una cantidad entera distinta de 0 y un motivo.");
+        return;
+      }
+      if (student.remainingClasses + delta < 0) {
+        alert("El ajuste dejaría el saldo en negativo.");
+        return;
+      }
+      student.remainingClasses += delta;
+      student.adjustments = studentAdjustments(student);
+      student.adjustments.unshift({
+        id: uid("ADJ"),
+        delta,
+        reason,
+        date: new Date().toISOString()
+      });
+      refreshUI();
+      renderProfile(student.id);
     }
 
     async function startScanner() {
@@ -2877,6 +2946,10 @@
         const priceInput = event.target.closest("[data-template-price]");
         if (!priceInput) return;
         updatePackTemplatePrice(priceInput.dataset.templatePrice, Number(priceInput.value));
+      });
+
+      document.body.addEventListener("submit", (event) => {
+        if (event.target.matches("[data-adjust-student]")) handleManualAdjustment(event);
       });
     }
 
