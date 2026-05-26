@@ -192,6 +192,34 @@
       box-shadow: 0 28px 80px rgba(15, 23, 42, 0.22);
     }
 
+    .voucher-export-stage {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 760px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #voucherCapture {
+      width: 720px !important;
+      max-width: none !important;
+    }
+
+    #voucherCapture .ticket-horizontal {
+      grid-template-columns: minmax(0, 1fr) 196px !important;
+      min-height: 292px !important;
+    }
+
+    #voucherCapture .ticket-cut {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    #voucherCapture .ticket-qr-panel {
+      border-left: 1px dashed rgba(15, 23, 42, 0.18) !important;
+      border-top: 0 !important;
+    }
+
     .ticket-horizontal {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 196px;
@@ -233,6 +261,11 @@
     .ticket-micro {
       font-family: "Courier New", monospace;
       letter-spacing: 0.04em;
+    }
+
+    .ticket-plan-title {
+      line-height: 1.12;
+      overflow-wrap: anywhere;
     }
 
     .ticket-qr-panel {
@@ -1176,11 +1209,15 @@
             </button>
           </div>
         </div>
-        <div class="flex justify-center">
-          <div id="voucherCapture" class="ticket"></div>
+        <div class="flex min-w-0 justify-center">
+          <div id="voucherModalPreview" class="ticket"></div>
         </div>
       </div>
     </div>
+  </div>
+
+  <div id="voucherExportStage" class="voucher-export-stage" aria-hidden="true">
+    <div id="voucherCapture" class="ticket"></div>
   </div>
 
   <div id="scanToast" class="scan-toast">
@@ -2194,16 +2231,16 @@
             <div class="relative z-10 mt-4 grid gap-2">
               <div class="rounded-2xl bg-white/12 p-3 ring-1 ring-white/20">
                 <p class="ticket-micro text-[10px] font-black uppercase text-white/55">Plan contratado</p>
-                <p class="mt-1 truncate text-lg font-black">${sanitize(pack.packLabel)}</p>
+                <p class="ticket-plan-title mt-1 text-base font-black">${sanitize(pack.packLabel)}</p>
               </div>
               <div class="grid grid-cols-2 gap-2 text-slate-950">
                 <div class="ticket-chip rounded-2xl p-3">
                   <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Alumno</span>
-                  <strong class="mt-1 block truncate text-base">${sanitize(student.fullName)}</strong>
+                  <strong class="mt-1 block truncate text-sm">${sanitize(student.fullName)}</strong>
                 </div>
                 <div class="ticket-chip rounded-2xl p-3">
                   <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Modalidad</span>
-                  <strong class="mt-1 block truncate text-base">${sanitize(pack.mode || "Individual")}</strong>
+                  <strong class="mt-1 block truncate text-sm">${sanitize(pack.mode || "Individual")}</strong>
                 </div>
               </div>
             </div>
@@ -2300,6 +2337,7 @@
     function renderVoucher(transactionId) {
       state.lastVoucherTransactionId = transactionId;
       renderVoucherCard("voucherCapture", transactionId);
+      renderVoucherCard("voucherModalPreview", transactionId);
       renderVoucherCard("voucherPreviewSlot", transactionId);
       openModal("voucherModal");
       persistState();
@@ -2565,6 +2603,8 @@
       renderCalendar();
       renderScheduleHistory();
       renderUpcomingDashboard();
+      renderVoucherCard("voucherCapture", state.lastVoucherTransactionId);
+      renderVoucherCard("voucherModalPreview", state.lastVoucherTransactionId);
       renderVoucherCard("voucherPreviewSlot", state.lastVoucherTransactionId);
       renderIcons();
     }
@@ -2772,8 +2812,24 @@
       el.textContent = text;
     }
 
+    async function captureVoucherCanvas() {
+      const node = document.getElementById("voucherCapture");
+      if (!node || !node.innerHTML.trim()) {
+        renderVoucherCard("voucherCapture", state.lastVoucherTransactionId);
+      }
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const target = document.getElementById("voucherCapture");
+      return html2canvas(target, {
+        backgroundColor: null,
+        scale: 2,
+        width: target.scrollWidth,
+        height: target.scrollHeight,
+        windowWidth: 900
+      });
+    }
+
     function downloadVoucher() {
-      html2canvas(document.getElementById("voucherCapture"), { backgroundColor: null, scale: 2 }).then((canvas) => {
+      captureVoucherCanvas().then((canvas) => {
         const link = document.createElement("a");
         link.download = `voucher-${state.lastVoucherTransactionId || "matematiks"}.png`;
         link.href = canvas.toDataURL("image/png");
@@ -2786,7 +2842,7 @@
     }
 
     async function buildVoucherImageFile() {
-      const canvas = await html2canvas(document.getElementById("voucherCapture"), { backgroundColor: null, scale: 2 });
+      const canvas = await captureVoucherCanvas();
       const blob = await canvasToBlob(canvas);
       if (!blob) throw new Error("No se pudo generar la imagen del voucher.");
       return {
