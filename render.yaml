@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: matematiks-clases
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATA_DIR
+        value: /var/data
+      - key: MATEMATIKS_USER
+        value: matematiks
+      - key: MATEMATIKS_PIN
+        value: matematiks2026
+    disk:
+      name: matematiks-data
+      mountPath: /var/data
+      sizeGB: 1

@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matematiks Clases | Sistema</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#111827",
+            panel: "#ffffff",
+            line: "#e5e7eb",
+            brand: "#2458d3",
+            tealx: "#0f9f8e",
+            coral: "#f9735b",
+            amberx: "#f5a524"
+          },
+          boxShadow: {
+            soft: "0 12px 30px rgba(15, 23, 42, 0.08)",
+            pop: "0 20px 50px rgba(15, 23, 42, 0.16)"
+          },
+          fontFamily: {
+            sans: ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    * {
+      letter-spacing: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        linear-gradient(90deg, rgba(36, 88, 211, 0.035) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(15, 159, 142, 0.035) 1px, transparent 1px),
+        #f6f7fb;
+      background-size: 28px 28px;
+      color: #111827;
+      font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      max-width: 100vw;
+    }
+
+    main {
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      background: #111827;
+      color: white;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .nav-item {
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .nav-item.active,
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+    }
+
+    .mobile-nav-item.active {
+      color: #2458d3;
+      background: #eef3ff;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto auto;
+      width: 86px;
+      height: 86px;
+      background: linear-gradient(135deg, rgba(36, 88, 211, 0.12), rgba(15, 159, 142, 0.10));
+      clip-path: polygon(100% 0, 100% 100%, 0 0);
+      pointer-events: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 0.65rem 0.95rem;
+      font-size: 0.875rem;
+      font-weight: 800;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #2458d3;
+      color: white;
+    }
+
+    .btn-dark {
+      background: #111827;
+      color: white;
+    }
+
+    .btn-muted {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .btn-teal {
+      background: #0f9f8e;
+      color: white;
+    }
+
+    .field {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: white;
+      padding: 0.78rem 0.9rem;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .field:focus {
+      border-color: #2458d3;
+      box-shadow: 0 0 0 4px rgba(36, 88, 211, 0.12);
+    }
+
+    .ticket {
+      width: 360px;
+      max-width: 100%;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.98)),
+        #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(15, 23, 42, 0.22);
+    }
+
+    .ticket-cut {
+      border-top: 1px dashed rgba(36, 88, 211, 0.28);
+      border-bottom: 1px dashed rgba(36, 88, 211, 0.28);
+    }
+
+    .ticket-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.055) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,0.055) 1px, transparent 1px),
+        radial-gradient(circle at 18% 0%, rgba(96,165,250,0.34), transparent 32%),
+        linear-gradient(135deg, #020617, #0f172a 54%, #1d4ed8);
+      background-size: 18px 18px, 18px 18px, auto, auto;
+    }
+
+    .ticket-hero::after {
+      content: "M";
+      position: absolute;
+      right: -10px;
+      bottom: -44px;
+      font-size: 150px;
+      line-height: 1;
+      font-weight: 900;
+      color: rgba(255,255,255,0.08);
+    }
+
+    .ticket-chip {
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      background: rgba(255,255,255,0.92);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    .ticket-micro {
+      font-family: "Courier New", monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .pack-macro {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .pack-macro.active {
+      border-color: rgba(36, 88, 211, 0.42);
+      box-shadow: 0 12px 28px rgba(36, 88, 211, 0.10);
+    }
+
+    .pack-choice.active {
+      border-color: rgba(36, 88, 211, 0.45);
+      background: #eef3ff;
+      color: #2458d3;
+    }
+
+    .scanner-frame {
+      background: #0b1020;
+      min-height: 280px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .calendar-day {
+      min-height: 118px;
+    }
+
+    .calendar-day.is-today {
+      box-shadow: inset 0 0 0 2px rgba(36, 88, 211, 0.35);
+    }
+
+    .canvas-stage {
+      background: #0f172a;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      overflow: auto;
+      padding: 24px;
+    }
+
+    .social-canvas {
+      width: min(100%, 760px);
+      min-height: 760px;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 16% 12%, rgba(255,255,255,0.26), transparent 24%),
+        linear-gradient(135deg, #2458d3, #0f9f8e);
+      color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(2, 6, 23, 0.38);
+    }
+
+    .social-canvas.story-format {
+      width: min(100%, 430px);
+      min-height: 764px;
+    }
+
+    .social-canvas.carousel-format {
+      width: min(100%, 900px);
+      min-height: 720px;
+    }
+
+    .social-canvas::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border: 1px solid rgba(255,255,255,0.20);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .math-watermark {
+      position: absolute;
+      inset: auto -18px 12px auto;
+      font-size: 132px;
+      font-weight: 900;
+      line-height: 1;
+      color: rgba(255,255,255,0.08);
+      transform: rotate(-8deg);
+      pointer-events: none;
+    }
+
+    .canvas-grid {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .formula-chip {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(8px);
+    }
+
+    .carousel-slide {
+      min-height: 180px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.20);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+    }
+
+    .scan-toast {
+      position: fixed;
+      inset: 50% auto auto 50%;
+      width: min(92vw, 460px);
+      transform: translate(-50%, -50%) scale(0.98);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .scan-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1023px) {
+      .app-shell {
+        display: block;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      main {
+        padding-bottom: 6.6rem;
+      }
+
+      #calendarGrid,
+      #calendarWeekdays {
+        display: none;
+      }
+
+      .canvas-stage {
+        margin-left: -1rem;
+        margin-right: -1rem;
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+        padding: 12px;
+      }
+
+      .social-canvas,
+      .social-canvas.carousel-format {
+        width: 100%;
+        min-height: 560px;
+      }
+
+      .social-canvas.story-format {
+        width: min(100%, 360px);
+        min-height: 640px;
+      }
+
+      #voucherModal {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 0.75rem;
+      }
+
+      #voucherModal > div {
+        max-height: none;
+        padding: 0.75rem;
+      }
+
+      .ticket {
+        width: min(100%, 330px);
+        border-radius: 18px;
+      }
+
+      .ticket .ticket-hero {
+        padding: 1rem !important;
+      }
+
+      .ticket .ticket-cut,
+      .ticket .ticket-body {
+        padding: 1rem !important;
+      }
+
+      .ticket-chip {
+        border-radius: 14px !important;
+        padding: 0.7rem !important;
+      }
+
+      .ticket h4 {
+        font-size: 1.55rem !important;
+      }
+
+      .math-watermark {
+        font-size: 88px;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .top-action {
+        display: none;
+      }
+
+      .top-action-label {
+        display: none;
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #voucherCapture,
+      #voucherCapture * {
+        visibility: visible;
+      }
+
+      #voucherCapture {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar sticky top-0 h-screen p-4">
+      <div class="flex h-full flex-col">
+        <div class="flex items-center gap-3 px-2 py-2">
+          <div class="grid h-11 w-11 place-items-center rounded-lg bg-white text-lg font-black text-ink">M</div>
+          <div>
+            <p class="text-xs font-bold text-white/45">Sistema de clases</p>
+            <h1 class="text-lg font-black">Matematiks</h1>
+          </div>
+        </div>
+
+        <nav class="mt-6 grid gap-2" id="desktopNav">
+          <button class="nav-item active flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="dashboard">
+            <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
+            Dashboard
+          </button>
+          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="students">
+            <i data-lucide="users" class="h-5 w-5"></i>
+            Alumnos
+          </button>
+          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="packs">
+            <i data-lucide="ticket" class="h-5 w-5"></i>
+            Packs
+          </button>
+          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="calendar">
+            <i data-lucide="calendar-days" class="h-5 w-5"></i>
+            Agenda
+          </button>
+          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="scanner">
+            <i data-lucide="scan-qr-code" class="h-5 w-5"></i>
+            Escáner
+          </button>
+          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="ai">
+            <i data-lucide="sparkles" class="h-5 w-5"></i>
+            Canva IA
+          </button>
+          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="settings">
+            <i data-lucide="settings-2" class="h-5 w-5"></i>
+            Sistema
+          </button>
+        </nav>
+
+        <div class="mt-6 rounded-lg border border-white/10 bg-white/5 p-4">
+          <p class="text-xs font-bold uppercase text-white/45">Hoy</p>
+          <p id="todayLabel" class="mt-2 text-sm font-black"></p>
+          <div id="sidebarStats" class="mt-4 grid gap-3 text-sm"></div>
+        </div>
+
+        <div class="mt-auto rounded-lg border border-white/10 bg-white/5 p-4">
+          <p class="text-xs font-bold uppercase text-white/45">Estado</p>
+          <p class="mt-2 text-sm font-bold text-amber-200">Modo local activo</p>
+          <p class="mt-1 text-xs leading-5 text-white/55">Para sincronizar varios dispositivos hay que conectar nube.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="min-w-0">
+      <header class="sticky top-0 z-30 border-b border-line bg-white/90 px-4 py-3 backdrop-blur lg:px-6">
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-500">Matematiks Clases</p>
+            <h2 id="pageTitle" class="truncate text-xl font-black text-ink">Dashboard</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn-muted hidden sm:inline-flex" data-view-target="students">
+              <i data-lucide="search" class="h-4 w-4"></i>
+              Buscar
+            </button>
+            <button class="btn btn-primary top-action hidden md:inline-flex" data-view-target="scanner" aria-label="Abrir escáner">
+              <i data-lucide="scan-line" class="h-4 w-4"></i>
+              <span class="top-action-label hidden sm:inline">Escanear</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="p-4 lg:p-6">
+        <section id="view-dashboard" class="view active">
+          <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4" id="metricsGrid"></div>
+
+          <div class="mt-4 grid gap-4 xl:grid-cols-[1.35fr_0.9fr]">
+            <section class="card p-5">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-brand">Ingresos por alumno</p>
+                  <h3 class="mt-1 text-lg font-black">Ranking financiero</h3>
+                </div>
+                <button class="btn btn-muted" data-view-target="packs">
+                  <i data-lucide="plus" class="h-4 w-4"></i>
+                  Cargar pack
+                </button>
+              </div>
+              <div id="topStudents" class="mt-5 grid gap-3"></div>
+            </section>
+
+            <section class="card p-5">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-tealx">Operación</p>
+                  <h3 class="mt-1 text-lg font-black">Resumen rápido</h3>
+                </div>
+                <i data-lucide="activity" class="h-6 w-6 text-tealx"></i>
+              </div>
+              <div id="quickInsights" class="mt-5 grid gap-3"></div>
+            </section>
+          </div>
+
+          <section class="card mt-4 p-5">
+            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p class="text-xs font-extrabold uppercase text-coral">Alertas de semaforo</p>
+                <h3 class="mt-1 text-lg font-black">Alumnos que necesitan seguimiento</h3>
+              </div>
+              <i data-lucide="sirene" class="h-6 w-6 text-coral"></i>
+            </div>
+            <div id="studentAlerts" class="mt-5 grid gap-3 lg:grid-cols-2"></div>
+          </section>
+
+          <div class="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
+            <section class="card p-5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black">Últimas asistencias</h3>
+                <button class="btn btn-muted" data-view-target="scanner">
+                  <i data-lucide="scan-qr-code" class="h-4 w-4"></i>
+                  Abrir escáner
+                </button>
+              </div>
+              <div id="attendanceFeedDashboard" class="mt-5 grid gap-3"></div>
+            </section>
+
+            <section class="card p-5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black">Contactos rápidos</h3>
+                <button class="btn btn-muted" data-view-target="students">
+                  <i data-lucide="users" class="h-4 w-4"></i>
+                  Ver todos
+                </button>
+              </div>
+              <div id="contactCardsCompact" class="mt-5 grid gap-3"></div>
+            </section>
+          </div>
+
+          <div class="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
+            <section class="card p-5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black">Proximas clases</h3>
+                <button class="btn btn-muted" data-view-target="calendar">
+                  <i data-lucide="calendar-plus" class="h-4 w-4"></i>
+                  Agenda
+                </button>
+              </div>
+              <div id="upcomingDashboard" class="mt-5 grid gap-3"></div>
+            </section>
+
+            <section class="card p-5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black">Canva matematico</h3>
+                <button class="btn btn-muted" data-view-target="ai">
+                  <i data-lucide="sparkles" class="h-4 w-4"></i>
+                  Crear
+                </button>
+              </div>
+              <div class="mt-5 rounded-lg border border-line bg-slate-50 p-4">
+                <p class="font-black">Generador para redes</p>
+                <p class="mt-2 text-sm text-slate-600">Crea una placa cuadrada con gancho, formulas y llamada a la accion.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-students" class="view">
+          <div class="grid gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
+            <section class="card p-5">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-brand">Alumno</p>
+                  <h3 class="mt-1 text-lg font-black">Alta rápida</h3>
+                </div>
+                <i data-lucide="user-plus" class="h-6 w-6 text-brand"></i>
+              </div>
+              <form id="studentForm" class="mt-5 grid gap-4">
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Nombre completo
+                  <input name="fullName" required class="field" placeholder="Ej: Sofía Martínez" />
+                </label>
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Teléfono
+                  <input name="phone" required class="field" placeholder="+54 11 5555 2222" />
+                </label>
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Email
+                  <input name="email" type="email" required class="field" placeholder="alumno@email.com" />
+                </label>
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Notas
+                  <textarea name="notes" rows="4" class="field" placeholder="Nivel, disponibilidad, temas a reforzar..."></textarea>
+                </label>
+                <button class="btn btn-dark w-full" type="submit">
+                  <i data-lucide="save" class="h-4 w-4"></i>
+                  Guardar alumno
+                </button>
+              </form>
+            </section>
+
+            <section class="card p-5">
+              <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-tealx">Base</p>
+                  <h3 class="mt-1 text-lg font-black">Alumnos registrados</h3>
+                </div>
+                <div class="relative w-full md:max-w-md">
+                  <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                  <input id="studentSearch" class="field pl-10" placeholder="Buscar nombre, mail o teléfono" />
+                </div>
+              </div>
+              <div id="studentsTable" class="mt-5"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-packs" class="view">
+          <div class="grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
+            <section class="card p-5">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-coral">Cobro</p>
+                  <h3 class="mt-1 text-lg font-black">Asignar pack</h3>
+                </div>
+                <i data-lucide="receipt" class="h-6 w-6 text-coral"></i>
+              </div>
+              <form id="packForm" class="mt-5 grid gap-4">
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Alumno
+                  <select id="packStudentId" required class="field"></select>
+                </label>
+                <div class="grid gap-2">
+                  <div class="flex items-start gap-2">
+                    <div class="grid flex-1 gap-2">
+                      <label class="text-sm font-bold text-slate-600" for="packTemplateSelect">Pack predeterminado</label>
+                      <select id="packTemplateSelect" class="field hidden"></select>
+                      <div id="packTemplateGroups" class="grid gap-2"></div>
+                    </div>
+                    <button id="editPackSaleBtn" class="btn btn-muted mb-0" type="button" title="Editar precio de esta venta">
+                      <i data-lucide="pencil" class="h-4 w-4"></i>
+                    </button>
+                  </div>
+                  <p class="text-xs font-bold text-slate-500">Tocá una macro de pack y elegí el nivel. Se carga todo automático.</p>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Clases
+                    <input id="packClassCount" name="classCount" type="number" min="1" step="1" required class="field" readonly />
+                  </label>
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Monto
+                    <input id="packAmount" name="amount" type="number" min="0" step="0.01" required class="field" placeholder="48000" readonly />
+                  </label>
+                </div>
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Fecha
+                  <input id="purchaseDate" name="purchaseDate" type="date" required class="field" />
+                </label>
+                <button class="btn btn-primary w-full" type="submit">
+                  <i data-lucide="ticket-plus" class="h-4 w-4"></i>
+                  Guardar y generar voucher
+                </button>
+              </form>
+            </section>
+
+            <section class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+              <div class="card p-5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-lg font-black">Historial de packs</h3>
+                  <button id="openLastVoucherBtn" class="btn btn-muted">
+                    <i data-lucide="qr-code" class="h-4 w-4"></i>
+                    Último voucher
+                  </button>
+                </div>
+                <div id="packsHistory" class="mt-5 grid gap-3"></div>
+              </div>
+              <div class="grid gap-4">
+              <div class="card p-5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-lg font-black">Precios por pack</h3>
+                    <p class="mt-1 text-sm font-bold text-slate-500">Editá los precios directo en cada tablero.</p>
+                  </div>
+                  <button id="clearTemplateFormBtn" class="btn btn-muted" type="button">
+                    <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+                    Reset
+                  </button>
+                </div>
+                <form id="packTemplateForm" class="hidden">
+                  <input id="templateId" type="hidden" />
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Nivel
+                    <select id="templateLevel" class="field" required>
+                      <option value="Primaria">Primaria</option>
+                      <option value="Secundaria">Secundaria</option>
+                      <option value="Universitario">Universitario</option>
+                    </select>
+                  </label>
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Modalidad
+                    <select id="templateMode" class="field" required>
+                      <option value="Individual">Individual</option>
+                      <option value="Compartida">Compartida</option>
+                    </select>
+                  </label>
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="grid gap-2 text-sm font-bold text-slate-600">
+                      Tipo de pack
+                      <select id="templateClasses" class="field" required>
+                        <option value="1">Clase suelta</option>
+                        <option value="4">Pack 4 clases</option>
+                        <option value="8">Pack 8 clases</option>
+                      </select>
+                    </label>
+                    <label class="grid gap-2 text-sm font-bold text-slate-600">
+                      Precio
+                      <input id="templatePrice" type="number" min="0" step="0.01" class="field" required />
+                    </label>
+                  </div>
+                  <button class="btn btn-dark w-full" type="submit">
+                    <i data-lucide="save" class="h-4 w-4"></i>
+                    Guardar pack default
+                  </button>
+                </form>
+                <div id="packTemplatesList" class="mt-4 grid gap-2"></div>
+              </div>
+              <div class="card p-5">
+                <h3 class="text-lg font-black">Vista del voucher</h3>
+                <div class="mt-5 flex justify-center">
+                  <div id="voucherPreviewSlot" class="ticket"></div>
+                </div>
+              </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-calendar" class="view">
+          <div class="grid gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
+            <section class="card p-5">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-brand">Agenda</p>
+                  <h3 class="mt-1 text-lg font-black">Programar clase</h3>
+                </div>
+                <i data-lucide="calendar-plus" class="h-6 w-6 text-brand"></i>
+              </div>
+              <form id="scheduleForm" class="mt-5 grid gap-4">
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Alumno
+                  <select id="scheduleStudentId" required class="field"></select>
+                </label>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Fecha
+                    <input id="scheduleDate" name="date" type="date" required class="field" />
+                  </label>
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Hora
+                    <input name="time" type="time" required class="field" value="18:00" />
+                  </label>
+                </div>
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Tema
+                  <input name="topic" class="field" placeholder="Ej: ecuaciones, funciones, derivadas" />
+                </label>
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Notas
+                  <textarea name="notes" rows="3" class="field" placeholder="Material, objetivo o recordatorio..."></textarea>
+                </label>
+                <button class="btn btn-primary w-full" type="submit">
+                  <i data-lucide="save" class="h-4 w-4"></i>
+                  Guardar clase
+                </button>
+              </form>
+            </section>
+
+            <section class="card p-5">
+              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-tealx">Calendario</p>
+                  <h3 id="calendarTitle" class="mt-1 text-lg font-black">Mes actual</h3>
+                </div>
+                <div class="flex gap-2">
+                  <button id="prevMonthBtn" class="btn btn-muted" type="button"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
+                  <button id="todayMonthBtn" class="btn btn-muted" type="button">Hoy</button>
+                  <button id="nextMonthBtn" class="btn btn-muted" type="button"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
+                </div>
+              </div>
+              <div id="mobileCalendarList" class="mt-5 grid gap-3 lg:hidden"></div>
+              <div id="calendarWeekdays" class="mt-5 grid grid-cols-7 gap-2 text-center text-xs font-black uppercase text-slate-500">
+                <span>Lun</span><span>Mar</span><span>Mie</span><span>Jue</span><span>Vie</span><span>Sab</span><span>Dom</span>
+              </div>
+              <div id="calendarGrid" class="mt-2 grid grid-cols-7 gap-2"></div>
+              <div id="scheduleHistory" class="mt-5 grid gap-3"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-scanner" class="view">
+          <div class="grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_420px]">
+            <section class="card p-5">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-tealx">Asistencia</p>
+                  <h3 class="mt-1 text-lg font-black">Escáner QR</h3>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="startScannerBtn" class="btn btn-teal">
+                    <i data-lucide="camera" class="h-4 w-4"></i>
+                    Iniciar
+                  </button>
+                  <button id="stopScannerBtn" class="btn btn-muted">
+                    <i data-lucide="camera-off" class="h-4 w-4"></i>
+                    Detener
+                  </button>
+                </div>
+              </div>
+              <div class="scanner-frame mt-5 p-3">
+                <div id="reader" class="overflow-hidden rounded-lg"></div>
+                <div id="scannerIdle" class="grid min-h-[238px] place-items-center text-center text-white/70">
+                  <div>
+                    <i data-lucide="scan-qr-code" class="mx-auto h-12 w-12"></i>
+                    <p class="mt-3 text-sm font-bold">Cámara lista para escanear vouchers</p>
+                  </div>
+                </div>
+              </div>
+              <p id="scannerStatus" class="mt-4 text-sm font-bold text-slate-500">Abrí esta vista desde el celular y aceptá permisos de cámara.</p>
+            </section>
+
+            <section class="card p-5">
+              <h3 class="text-lg font-black">Descontar clase</h3>
+              <form id="attendanceForm" class="mt-5 grid gap-4">
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Código del voucher o ID del alumno
+                  <input id="scanCode" required class="field" placeholder="matematiks://voucher/TRX-..." />
+                </label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <button class="btn btn-teal w-full" type="submit">
+                    <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+                    Procesar
+                  </button>
+                  <button id="clearScanBtn" class="btn btn-muted w-full" type="button">
+                    <i data-lucide="eraser" class="h-4 w-4"></i>
+                    Limpiar
+                  </button>
+                </div>
+              </form>
+              <div id="attendanceResult" class="mt-5 rounded-lg border border-dashed border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">
+                Esperando un voucher para descontar asistencia.
+              </div>
+              <div class="mt-5">
+                <h4 class="text-sm font-black uppercase text-slate-500">Últimos movimientos</h4>
+                <div id="attendanceFeed" class="mt-3 grid gap-3"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-ai" class="view">
+          <div class="grid gap-4 2xl:grid-cols-[430px_minmax(0,1fr)]">
+            <section class="card p-5">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-coral">Estudio creativo</p>
+                  <h3 class="mt-1 text-lg font-black">Generador para redes</h3>
+                </div>
+                <i data-lucide="sparkles" class="h-6 w-6 text-coral"></i>
+              </div>
+              <form id="aiCanvasForm" class="mt-5 grid gap-4">
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Tema matematico
+                  <input id="aiTopic" class="field" placeholder="Ej: fracciones, funciones, derivadas" value="Ecuaciones de primer grado" />
+                </label>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Nivel
+                    <select id="aiLevel" class="field">
+                      <option>Primaria</option>
+                      <option selected>Secundaria</option>
+                      <option>Ingreso universitario</option>
+                      <option>Universidad</option>
+                    </select>
+                  </label>
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Formato
+                    <select id="aiFormat" class="field">
+                      <option value="post" selected>Post cuadrado</option>
+                      <option value="story">Historia vertical</option>
+                      <option value="carousel">Carrusel explicativo</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Estilo
+                    <select id="aiTone" class="field">
+                      <option selected>Clase premium</option>
+                      <option>Tip rapido</option>
+                      <option>Desafio viral</option>
+                      <option>Explicacion paso a paso</option>
+                    </select>
+                  </label>
+                  <label class="grid gap-2 text-sm font-bold text-slate-600">
+                    Visual
+                    <select id="aiPalette" class="field">
+                      <option value="blueprint" selected>Blueprint moderno</option>
+                      <option value="chalk">Pizarron elegante</option>
+                      <option value="sunset">Coral energico</option>
+                      <option value="noir">Oscuro premium</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Objetivo
+                  <select id="aiGoal" class="field">
+                    <option selected>Conseguir consultas por WhatsApp</option>
+                    <option>Explicar un concepto</option>
+                    <option>Promocionar clases particulares</option>
+                    <option>Generar interaccion en historias</option>
+                  </select>
+                </label>
+                <label class="grid gap-2 text-sm font-bold text-slate-600">
+                  Extra opcional
+                  <textarea id="aiExtra" rows="3" class="field" placeholder="Ej: mencionar evaluacion, ingreso, tarea, recuperatorio..."></textarea>
+                </label>
+                <button class="btn btn-primary w-full" type="submit">
+                  <i data-lucide="wand-sparkles" class="h-4 w-4"></i>
+                  Crear diseno completo
+                </button>
+                <button id="downloadCanvasBtn" class="btn btn-dark w-full" type="button">
+                  <i data-lucide="download" class="h-4 w-4"></i>
+                  Descargar PNG
+                </button>
+              </form>
+            </section>
+
+            <section class="card p-5">
+              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-brand">Preview profesional</p>
+                  <h3 class="mt-1 text-lg font-black">Contenido listo para publicar</h3>
+                </div>
+                <span id="aiCaptionBadge" class="rounded-md bg-blue-50 px-3 py-1 text-xs font-black text-brand">Post cuadrado</span>
+              </div>
+              <div class="canvas-stage mt-5">
+                <article id="socialCanvas" class="social-canvas canvas-grid p-8 md:p-10"></article>
+              </div>
+              <div class="mt-5 rounded-lg border border-line bg-slate-50 p-4">
+                <p class="text-sm font-black">Caption sugerido</p>
+                <p id="aiCaption" class="mt-2 text-sm leading-6 text-slate-600"></p>
+              </div>
+              <div class="mt-4 grid gap-3 md:grid-cols-3" id="aiCopyBlocks"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-settings" class="view">
+          <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+            <section class="card p-5">
+              <h3 class="text-lg font-black">Sistema listo</h3>
+              <div class="mt-5 grid gap-3">
+                <div class="rounded-lg border border-line bg-slate-50 p-4">
+                  <p class="font-black">Persistencia</p>
+                  <p class="mt-1 text-sm text-slate-600">Actualmente los alumnos, packs y asistencias se guardan en este navegador.</p>
+                </div>
+                <div class="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                  <p class="font-black text-amber-900">Sincronizacion general</p>
+                  <p class="mt-1 text-sm text-amber-800">Los datos se guardan en una base compartida del servidor. Si entran al mismo link, ven la misma informacion.</p>
+                </div>
+                <div id="syncStatus" class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-600">Conectando con base compartida...</div>
+                <div class="rounded-lg border border-line bg-slate-50 p-4">
+                  <p class="font-black">QR y vouchers</p>
+                  <p class="mt-1 text-sm text-slate-600">El sistema genera tickets descargables e imprimibles por cada pack vendido.</p>
+                </div>
+                <div class="rounded-lg border border-line bg-slate-50 p-4">
+                  <p class="font-black">Escaneo</p>
+                  <p class="mt-1 text-sm text-slate-600">La cámara funciona en navegadores compatibles, idealmente Chrome o Edge.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="card p-5">
+              <h3 class="text-lg font-black">Mantenimiento</h3>
+              <div class="mt-5 grid gap-3">
+                <button id="clearDataBtn" class="btn w-full bg-red-50 text-red-700">
+                  <i data-lucide="trash-2" class="h-4 w-4"></i>
+                Borrar datos compartidos
+                </button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="fixed inset-x-3 bottom-3 z-40 rounded-lg border border-line bg-white/95 p-2 shadow-pop backdrop-blur lg:hidden">
+    <div class="grid grid-cols-6 gap-1">
+      <button class="mobile-nav-item active grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="dashboard">
+        <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
+        Inicio
+      </button>
+      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="students">
+        <i data-lucide="users" class="h-5 w-5"></i>
+        Alumnos
+      </button>
+      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="packs">
+        <i data-lucide="ticket" class="h-5 w-5"></i>
+        Packs
+      </button>
+      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="calendar">
+        <i data-lucide="calendar-days" class="h-5 w-5"></i>
+        Agenda
+      </button>
+      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="scanner">
+        <i data-lucide="scan-qr-code" class="h-5 w-5"></i>
+        Scan
+      </button>
+      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="ai">
+        <i data-lucide="sparkles" class="h-5 w-5"></i>
+        Canva
+      </button>
+    </div>
+  </nav>
+
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 p-4">
+    <div class="fade-in max-h-[92vh] w-full max-w-4xl overflow-auto rounded-lg bg-white shadow-pop">
+      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white/95 px-5 py-4 backdrop-blur">
+        <div>
+          <p class="text-xs font-extrabold uppercase text-brand">Perfil</p>
+          <h3 id="profileTitle" class="text-xl font-black"></h3>
+        </div>
+        <button data-close-modal="profileModal" class="btn btn-muted">
+          <i data-lucide="x" class="h-4 w-4"></i>
+          Cerrar
+        </button>
+      </div>
+      <div id="profileBody" class="p-5"></div>
+    </div>
+  </div>
+
+  <div id="voucherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 p-4">
+    <div class="fade-in w-full max-w-4xl rounded-lg bg-white p-5 shadow-pop">
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div>
+          <p class="text-xs font-extrabold uppercase text-brand">Voucher generado</p>
+          <h3 class="mt-1 text-2xl font-black">Ticket digital listo</h3>
+          <p class="mt-2 text-sm text-slate-600">Descargalo, imprimilo o mandalo directo por WhatsApp al numero del alumno.</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button id="downloadVoucherBtn" class="btn btn-dark">
+              <i data-lucide="download" class="h-4 w-4"></i>
+              Descargar
+            </button>
+            <button id="printVoucherBtn" class="btn btn-primary">
+              <i data-lucide="printer" class="h-4 w-4"></i>
+              Imprimir
+            </button>
+            <button id="sendVoucherWhatsAppBtn" class="btn bg-emerald-50 text-emerald-700">
+              <i data-lucide="message-circle" class="h-4 w-4"></i>
+              Enviar foto por WhatsApp
+            </button>
+            <button data-close-modal="voucherModal" class="btn btn-muted">
+              <i data-lucide="x" class="h-4 w-4"></i>
+              Cerrar
+            </button>
+          </div>
+        </div>
+        <div class="flex justify-center">
+          <div id="voucherCapture" class="ticket"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scanToast" class="scan-toast">
+    <div class="rounded-lg border border-emerald-200 bg-white p-6 shadow-pop">
+      <div class="flex items-start gap-4">
+        <div class="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
+          <i data-lucide="badge-check" class="h-8 w-8"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-black uppercase text-emerald-700">Pase escaneado</p>
+          <h3 id="scanToastTitle" class="mt-1 text-2xl font-black">Bienvenida</h3>
+          <p id="scanToastText" class="mt-2 text-sm font-bold text-slate-600"></p>
+          <div class="mt-4 h-3 overflow-hidden rounded-full bg-slate-100">
+            <div id="scanToastBar" class="h-full rounded-full bg-emerald-500 transition-all duration-700" style="width: 0%"></div>
+          </div>
+          <p id="scanToastCounter" class="mt-2 text-sm font-black text-slate-700"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <template id="metricCardTemplate">
+    <article class="card stat-card p-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-extrabold uppercase text-slate-500"></p>
+          <h3 class="mt-3 text-3xl font-black"></h3>
+          <p class="mt-2 text-sm text-slate-500"></p>
+        </div>
+        <span class="rounded-md px-2.5 py-1 text-xs font-black"></span>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const STORAGE_KEY = "matematiks-mini-erp-production-v1";
+    const API_STATE_URL = "/api/state";
+    const titles = {
+      dashboard: "Dashboard",
+      students: "Alumnos",
+      packs: "Packs y vouchers",
+      calendar: "Agenda",
+      scanner: "Escáner",
+      ai: "Canva IA",
+      settings: "Sistema"
+    };
+
+    const money = new Intl.NumberFormat("es-AR", {
+      style: "currency",
+      currency: "ARS",
+      maximumFractionDigits: 0
+    });
+
+    const state = {
+      students: [],
+      schedules: [],
+      packTemplates: [],
+      lastVoucherTransactionId: null,
+      qrScanner: null,
+      scannerRunning: false,
+      calendarCursor: new Date(),
+      expandedPackGroup: 1,
+      cloudUpdatedAt: null,
+      suppressPersist: false
+    };
+
+    function uid(prefix) {
+      return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}${Date.now().toString().slice(-4)}`;
+    }
+
+    function todayISO() {
+      const date = new Date();
+      const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return localDate.toISOString().split("T")[0];
+    }
+
+    function formatDate(dateString, withTime = false) {
+      return new Intl.DateTimeFormat("es-AR", withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }).format(new Date(dateString));
+    }
+
+    function sanitize(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function whatsappLink(phone) {
+      return `https://wa.me/${phone.replace(/\D/g, "")}`;
+    }
+
+    const PACK_LEVELS = ["Primaria", "Secundaria", "Universitario"];
+    const PACK_MODES = ["Individual", "Compartida"];
+    const PACK_TYPES = [
+      { classCount: 1, label: "Clase suelta" },
+      { classCount: 4, label: "Pack 4 clases" },
+      { classCount: 8, label: "Pack 8 clases" }
+    ];
+
+    function packTemplateName(classCount, level, mode = "Individual") {
+      const pack = PACK_TYPES.find((item) => item.classCount === Number(classCount));
+      return `${pack?.label || `Pack ${classCount} clases`} - ${level} - ${mode}`;
+    }
+
+    function defaultPackTemplates() {
+      return PACK_TYPES.flatMap((pack) => PACK_LEVELS.flatMap((level) => PACK_MODES.map((mode) => ({
+        id: `TPL-${level.slice(0, 3).toUpperCase()}-${pack.classCount}-${mode.slice(0, 3).toUpperCase()}`,
+        name: packTemplateName(pack.classCount, level, mode),
+        level,
+        mode,
+        classCount: pack.classCount,
+        amount: 0
+      }))));
+    }
+
+    function normalizePackTemplates(templates = []) {
+      const defaults = defaultPackTemplates();
+      const amountByLegacyKey = new Map(templates.map((template) => [`${template.level || ""}-${Number(template.classCount)}-${template.mode || "Individual"}`, Number(template.amount || 0)]));
+      const amountByOldKey = new Map(templates.map((template) => [`${template.level || ""}-${Number(template.classCount)}`, Number(template.amount || 0)]));
+      const valid = templates.filter((template) => PACK_LEVELS.includes(template.level) && PACK_TYPES.some((pack) => pack.classCount === Number(template.classCount)));
+      if (!valid.length) {
+        return defaults;
+      }
+      return defaults.map((template) => {
+        const saved = valid.find((item) => item.level === template.level && Number(item.classCount) === template.classCount && (item.mode || "Individual") === template.mode);
+        const amount = saved
+          ? Number(saved.amount || 0)
+          : amountByLegacyKey.get(`${template.level}-${template.classCount}-${template.mode}`) ?? amountByOldKey.get(`${template.level}-${template.classCount}`) ?? 0;
+        return { ...template, id: saved?.id || template.id, amount };
+      });
+    }
+
+    function normalizeAppData(data = {}) {
+      return {
+        students: Array.isArray(data.students) ? data.students : [],
+        schedules: Array.isArray(data.schedules) ? data.schedules : [],
+        packTemplates: normalizePackTemplates(data.packTemplates || []),
+        lastVoucherTransactionId: data.lastVoucherTransactionId || null,
+        updatedAt: data.updatedAt || null
+      };
+    }
+
+    function hasBusinessData(data) {
+      return Boolean(data?.students?.length || data?.schedules?.length || data?.lastVoucherTransactionId);
+    }
+
+    function apiRequest(method, url, payload = null) {
+      if (typeof fetch === "function") {
+        return fetch(url, {
+          method,
+          cache: "no-store",
+          headers: payload ? { "Content-Type": "application/json" } : undefined,
+          body: payload ? JSON.stringify(payload) : undefined
+        }).then((response) => response.ok ? response.json() : null);
+      }
+      if (method === "GET") {
+        return new Promise((resolve) => {
+          const iframe = document.createElement("iframe");
+          const timer = window.setTimeout(() => {
+            iframe.remove();
+            resolve(null);
+          }, 4000);
+          iframe.className = "hidden";
+          iframe.onload = () => {
+            window.clearTimeout(timer);
+            try {
+              const text = iframe.contentDocument?.body?.innerText || iframe.contentWindow?.document?.body?.innerText || "";
+              iframe.remove();
+              resolve(JSON.parse(text));
+            } catch (error) {
+              iframe.remove();
+              resolve(null);
+            }
+          };
+          iframe.onerror = () => {
+            window.clearTimeout(timer);
+            iframe.remove();
+            resolve(null);
+          };
+          iframe.src = `${API_STATE_URL}?t=${Date.now()}`;
+          document.body.appendChild(iframe);
+        });
+      }
+      if (method === "POST") {
+        const iframeName = "matematiks-sync-frame";
+        let iframe = document.querySelector(`iframe[name="${iframeName}"]`);
+        if (!iframe) {
+          iframe = document.createElement("iframe");
+          iframe.name = iframeName;
+          iframe.className = "hidden";
+          document.body.appendChild(iframe);
+        }
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/api/state-form";
+        form.target = iframeName;
+        form.className = "hidden";
+        const input = document.createElement("textarea");
+        input.name = "payload";
+        input.value = JSON.stringify(payload);
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+        window.setTimeout(() => form.remove(), 500);
+        return Promise.resolve({ updatedAt: new Date().toISOString() });
+      }
+      return new Promise((resolve) => {
+        const request = new XMLHttpRequest();
+        request.open(method, url, true);
+        request.setRequestHeader("Cache-Control", "no-store");
+        if (payload) request.setRequestHeader("Content-Type", "application/json");
+        request.onload = () => {
+          if (request.status < 200 || request.status >= 300) {
+            resolve(null);
+            return;
+          }
+          try {
+            resolve(JSON.parse(request.responseText || "null"));
+          } catch (error) {
+            resolve(null);
+          }
+        };
+        request.onerror = () => resolve(null);
+        request.send(payload ? JSON.stringify(payload) : null);
+      });
+    }
+
+    function whatsappReminderLink(student, reason) {
+      const classesText = student.remainingClasses === 1 ? "1 clase" : `${student.remainingClasses} clases`;
+      const message = `Hola ${student.fullName}, soy de Matematiks Clases. Te escribo para recordarte que te quedan ${classesText} disponibles. ${reason} Coordinamos tu proxima clase?`;
+      return `${whatsappLink(student.phone)}?text=${encodeURIComponent(message)}`;
+    }
+
+    function findVoucherContext(transactionId = state.lastVoucherTransactionId) {
+      const student = state.students.find((item) => item.packs.some((pack) => pack.id === transactionId));
+      const pack = student?.packs.find((item) => item.id === transactionId);
+      return { student, pack };
+    }
+
+    function voucherWhatsAppLink(transactionId = state.lastVoucherTransactionId) {
+      const { student, pack } = findVoucherContext(transactionId);
+      if (!student || !pack) return null;
+      const message = `Hola ${student.fullName}! Te enviamos tu voucher de Matematiks Clases.\n\n${pack.packLabel}\nClases contratadas: ${pack.classCount}\nNivel: ${pack.level || "General"}\nModalidad: ${pack.mode || "Individual"}\nCodigo de asistencia: ${pack.voucherCode}\n\nPresentalo al iniciar cada clase para registrar asistencia.`;
+      return `${whatsappLink(student.phone)}?text=${encodeURIComponent(message)}`;
+    }
+
+    const storage = {
+      read() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (error) {
+          console.error(error);
+          return null;
+        }
+      },
+      write(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        apiRequest("POST", API_STATE_URL, data)
+          .then((remote) => {
+            if (remote?.updatedAt) state.cloudUpdatedAt = remote.updatedAt;
+          })
+          .catch(() => {
+            setSyncStatus("Offline: cambios guardados en este dispositivo.", "warning");
+          });
+      },
+      empty() {
+        const data = {
+          students: [],
+          schedules: [],
+          packTemplates: defaultPackTemplates(),
+          lastVoucherTransactionId: null
+        };
+        this.write(data);
+        return data;
+      },
+      ensure() {
+        return this.read() || this.empty();
+      }
+    };
+
+    async function readCloudState() {
+      try {
+        return await apiRequest("GET", `${API_STATE_URL}?t=${Date.now()}`);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function applyStateData(data) {
+      const normalized = normalizeAppData(data);
+      state.students = normalized.students;
+      state.schedules = normalized.schedules;
+      state.packTemplates = normalized.packTemplates;
+      state.lastVoucherTransactionId = normalized.lastVoucherTransactionId || state.students[0]?.packs[0]?.id || null;
+      state.cloudUpdatedAt = normalized.updatedAt || state.cloudUpdatedAt;
+    }
+
+    async function loadState() {
+      const localData = storage.ensure();
+      const injectedData = window.__MATEMATIKS_SHARED_STATE__;
+      if (injectedData && hasBusinessData(injectedData)) {
+        applyStateData(injectedData);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(injectedData));
+        setSyncStatus("Sincronizado con base compartida.", "success");
+        return;
+      }
+      if (injectedData && hasBusinessData(localData)) {
+        applyStateData(localData);
+        storage.write(localData);
+        setSyncStatus("Datos locales migrados a la base compartida.", "success");
+        return;
+      }
+      if (injectedData) {
+        applyStateData(injectedData);
+        setSyncStatus("Base compartida lista.", "success");
+        return;
+      }
+      const remoteData = await readCloudState();
+      if (remoteData && hasBusinessData(remoteData)) {
+        applyStateData(remoteData);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+        setSyncStatus("Sincronizado con base compartida.", "success");
+        return;
+      }
+      applyStateData(localData);
+      if (remoteData && hasBusinessData(localData)) {
+        storage.write(localData);
+        setSyncStatus("Datos locales migrados a la base compartida.", "success");
+        return;
+      }
+      setSyncStatus(remoteData ? "Base compartida lista." : "Modo offline: usando respaldo local.", remoteData ? "success" : "warning");
+    }
+
+    function persistState() {
+      if (state.suppressPersist) return;
+      storage.write({
+        students: state.students,
+        schedules: state.schedules,
+        packTemplates: state.packTemplates,
+        lastVoucherTransactionId: state.lastVoucherTransactionId
+      });
+    }
+
+    function setSyncStatus(message, tone = "success") {
+      const status = document.getElementById("syncStatus");
+      if (!status) return;
+      const styles = {
+        success: "rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800",
+        warning: "rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-800",
+        error: "rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800"
+      };
+      status.className = styles[tone] || styles.success;
+      status.textContent = message;
+    }
+
+    async function syncFromCloud({ render = true } = {}) {
+      const remoteData = await readCloudState();
+      if (!remoteData?.updatedAt || remoteData.updatedAt === state.cloudUpdatedAt) return;
+      state.suppressPersist = true;
+      applyStateData(remoteData);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+      if (render) refreshUI();
+      state.suppressPersist = false;
+      setSyncStatus("Datos actualizados desde la base compartida.", "success");
+    }
+
+    function getStudentById(id) {
+      return state.students.find((student) => student.id === id);
+    }
+
+    function totalRevenue(student) {
+      return student.packs.reduce((sum, pack) => sum + Number(pack.amount || 0), 0);
+    }
+
+    function currentPack(student) {
+      return [...student.packs].sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate))[0] || null;
+    }
+
+    function allPacks() {
+      return state.students.flatMap((student) => student.packs.map((pack) => ({ ...pack, studentId: student.id, studentName: student.fullName })));
+    }
+
+    function visiblePacks() {
+      return allPacks().filter((pack) => !pack.hidden);
+    }
+
+    function scheduleDateTime(schedule) {
+      return new Date(`${schedule.date}T${schedule.time || "00:00"}`);
+    }
+
+    function studentName(studentId) {
+      return getStudentById(studentId)?.fullName || "Alumno eliminado";
+    }
+
+    function formatMonthLabel(date) {
+      return new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(date);
+    }
+
+    function lastAttendanceDate(student) {
+      if (!student.attendance.length) return null;
+      return student.attendance
+        .map((entry) => new Date(entry.date))
+        .sort((a, b) => b - a)[0];
+    }
+
+    function daysSinceLastAttendance(student) {
+      const last = lastAttendanceDate(student);
+      if (!last) return Infinity;
+      return Math.floor((Date.now() - last.getTime()) / 86400000);
+    }
+
+    function metrics() {
+      const currentMonth = new Date().toISOString().slice(0, 7);
+      return {
+        activeStudents: state.students.filter((student) => student.remainingClasses > 0).length,
+        totalClasses: state.students.reduce((sum, student) => sum + Number(student.remainingClasses || 0), 0),
+        revenue: state.students.reduce((sum, student) => sum + totalRevenue(student), 0),
+        monthlyRevenue: allPacks().filter((pack) => pack.purchaseDate.startsWith(currentMonth)).reduce((sum, pack) => sum + Number(pack.amount || 0), 0)
+      };
+    }
+
+    function setView(viewName) {
+      document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.getElementById("pageTitle").textContent = titles[viewName] || "Matematiks";
+      document.querySelectorAll("[data-view-target]").forEach((item) => item.classList.toggle("active", item.dataset.viewTarget === viewName));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderIcons();
+    }
+
+    function parseScanCode(rawCode) {
+      const code = rawCode.trim();
+      if (code.includes("matematiks://voucher/")) return { type: "transaction", value: code.split("/").pop() };
+      if (code.toUpperCase().startsWith("TRX-")) return { type: "transaction", value: code.toUpperCase() };
+      return { type: "student", value: code.toUpperCase() };
+    }
+
+    function findStudentByScan(code) {
+      const parsed = parseScanCode(code);
+      if (parsed.type === "transaction") {
+        return state.students.find((student) => student.packs.some((pack) => pack.id === parsed.value));
+      }
+      return state.students.find((student) =>
+        student.id.toUpperCase() === parsed.value ||
+        student.fullName.toUpperCase().includes(parsed.value) ||
+        student.email.toUpperCase() === parsed.value
+      );
+    }
+
+    function renderIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMetrics() {
+      const data = metrics();
+      const cards = [
+        ["Alumnos activos", data.activeStudents, "Con saldo disponible", "En curso", "bg-emerald-50 text-emerald-700"],
+        ["Clases disponibles", data.totalClasses, "Pendientes por dictar", "Saldo", "bg-cyan-50 text-cyan-700"],
+        ["Ganancias historicas", money.format(data.revenue), "Total de packs vendidos", "Total", "bg-blue-50 text-brand"],
+        ["Ganancias del mes", money.format(data.monthlyRevenue), "Ingresos del mes actual", "Mes", "bg-amber-50 text-amber-700"]
+      ];
+      const template = document.getElementById("metricCardTemplate");
+      const grid = document.getElementById("metricsGrid");
+      grid.innerHTML = "";
+      cards.forEach(([label, value, helper, badge, badgeClass]) => {
+        const node = template.content.cloneNode(true);
+        const paragraphs = node.querySelectorAll("p");
+        paragraphs[0].textContent = label;
+        node.querySelector("h3").textContent = value;
+        paragraphs[1].textContent = helper;
+        const badgeEl = node.querySelector("span");
+        badgeEl.textContent = badge;
+        badgeEl.className = `rounded-md px-2.5 py-1 text-xs font-black ${badgeClass}`;
+        grid.appendChild(node);
+      });
+    }
+
+    function renderSidebarStats() {
+      const data = metrics();
+      document.getElementById("sidebarStats").innerHTML = `
+        <div class="flex items-center justify-between gap-3 text-white/75"><span>Alumnos</span><strong class="text-white">${data.activeStudents}</strong></div>
+        <div class="flex items-center justify-between gap-3 text-white/75"><span>Clases</span><strong class="text-white">${data.totalClasses}</strong></div>
+        <div class="flex items-center justify-between gap-3 text-white/75"><span>Mes</span><strong class="text-white">${money.format(data.monthlyRevenue)}</strong></div>
+      `;
+    }
+
+    function renderTopStudents() {
+      const ranking = [...state.students].map((student) => ({ ...student, revenue: totalRevenue(student) })).sort((a, b) => b.revenue - a.revenue);
+      if (!ranking.length) {
+        document.getElementById("topStudents").innerHTML = `
+          <div class="rounded-lg border border-line bg-slate-50 p-6 text-center">
+            <p class="font-black text-slate-700">Todavia no hay ingresos registrados.</p>
+            <p class="mt-2 text-sm text-slate-500">Cargá el primer alumno y luego asignale un pack.</p>
+          </div>
+        `;
+        return;
+      }
+      const max = Math.max(...ranking.map((student) => student.revenue), 1);
+      document.getElementById("topStudents").innerHTML = ranking.map((student, index) => {
+        const width = Math.max(8, Math.round((student.revenue / max) * 100));
+        return `
+          <div class="rounded-lg border border-line bg-slate-50 p-4">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex min-w-0 items-center gap-3">
+                <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand text-sm font-black text-white">${index + 1}</div>
+                <div class="min-w-0">
+                  <p class="truncate font-black">${sanitize(student.fullName)}</p>
+                  <p class="text-sm text-slate-500">${student.packs.length} pack(s)</p>
+                </div>
+              </div>
+              <p class="font-black text-brand">${money.format(student.revenue)}</p>
+            </div>
+            <div class="mt-3 h-2 rounded-full bg-white">
+              <div class="h-2 rounded-full bg-tealx" style="width:${width}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderQuickInsights() {
+      const noBalance = state.students.filter((student) => student.remainingClasses === 0).length;
+      const avg = state.students.length ? Math.round(state.students.reduce((sum, student) => sum + student.remainingClasses, 0) / state.students.length) : 0;
+      const top = [...state.students].sort((a, b) => totalRevenue(b) - totalRevenue(a))[0];
+      document.getElementById("quickInsights").innerHTML = `
+        <div class="rounded-lg border border-line bg-slate-50 p-4"><p class="text-xs font-black uppercase text-slate-500">Sin saldo</p><p class="mt-2 text-2xl font-black">${noBalance}</p></div>
+        <div class="rounded-lg border border-line bg-slate-50 p-4"><p class="text-xs font-black uppercase text-slate-500">Promedio clases</p><p class="mt-2 text-2xl font-black">${avg}</p></div>
+        <div class="rounded-lg border border-line bg-slate-50 p-4"><p class="text-xs font-black uppercase text-slate-500">Cliente top</p><p class="mt-2 truncate text-lg font-black">${sanitize(top ? top.fullName : "Sin datos")}</p></div>
+      `;
+    }
+
+    function renderStudentAlerts() {
+      const target = document.getElementById("studentAlerts");
+      if (!target) return;
+
+      const lowBalanceAlerts = state.students
+        .filter((student) => student.remainingClasses <= 1)
+        .map((student) => ({
+          student,
+          tone: "red",
+          title: student.remainingClasses === 0 ? "Sin clases disponibles" : "Ultima clase disponible",
+          detail: `Le quedan ${student.remainingClasses} clases.`
+        }));
+
+      const inactivityAlerts = state.students
+        .filter((student) => student.remainingClasses > 1 && daysSinceLastAttendance(student) > 14)
+        .map((student) => ({
+          student,
+          tone: "yellow",
+          title: "Mas de 14 dias sin asistencia",
+          detail: lastAttendanceDate(student)
+            ? `Ultima asistencia hace ${daysSinceLastAttendance(student)} dias.`
+            : "Todavia no registra asistencias."
+        }));
+
+      const alerts = [...lowBalanceAlerts, ...inactivityAlerts];
+      if (!alerts.length) {
+        target.innerHTML = `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500 lg:col-span-2">Sin alertas por ahora.</div>`;
+        return;
+      }
+
+      target.innerHTML = alerts.map(({ student, tone, title, detail }) => {
+        const styles = tone === "red"
+          ? "border-red-200 bg-red-50 text-red-800"
+          : "border-amber-200 bg-amber-50 text-amber-800";
+        const reason = tone === "red"
+          ? "Estas por quedarte sin saldo."
+          : "Hace varios dias que no registramos asistencia.";
+        return `
+          <article class="rounded-lg border p-4 ${styles}">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="text-xs font-black uppercase">${sanitize(title)}</p>
+                <h4 class="mt-1 text-lg font-black">${sanitize(student.fullName)}</h4>
+                <p class="mt-1 text-sm font-bold opacity-80">${sanitize(detail)}</p>
+              </div>
+              <a class="btn bg-white text-slate-800" href="${whatsappReminderLink(student, reason)}" target="_blank" rel="noreferrer">
+                <i data-lucide="message-circle" class="h-4 w-4"></i>
+                Enviar recordatorio
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+      renderIcons();
+    }
+
+    function renderStudentSelect() {
+      const select = document.getElementById("packStudentId");
+      select.innerHTML = state.students.length
+        ? [...state.students].sort((a, b) => a.fullName.localeCompare(b.fullName, "es")).map((student) => `<option value="${student.id}">${sanitize(student.fullName)} · ${sanitize(student.phone)}</option>`).join("")
+        : `<option value="">No hay alumnos cargados</option>`;
+    }
+
+    function renderPackTemplates() {
+      const select = document.getElementById("packTemplateSelect");
+      const list = document.getElementById("packTemplatesList");
+      if (!select || !list) return;
+      select.innerHTML = state.packTemplates.map((template) => `
+        <option value="${template.id}">${sanitize(template.name)} · ${money.format(Number(template.amount || 0))}</option>
+      `).join("");
+      renderPackTemplateGroups();
+      list.innerHTML = renderPackPriceBoards();
+      applySelectedPackTemplate(false);
+      renderIcons();
+    }
+
+    function getPackTemplate(classCount, level, mode) {
+      return state.packTemplates.find((template) => Number(template.classCount) === Number(classCount) && template.level === level && (template.mode || "Individual") === mode);
+    }
+
+    function renderPackPriceBoards() {
+      return PACK_TYPES.map((packType) => `
+        <section class="rounded-2xl border border-line bg-slate-50 p-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-black uppercase text-brand">${packType.classCount} clase${packType.classCount === 1 ? "" : "s"}</p>
+              <h4 class="text-lg font-black">${sanitize(packType.label)}</h4>
+            </div>
+            <button class="btn btn-muted" type="button" data-toggle-pack-group="${packType.classCount}">
+              <i data-lucide="mouse-pointer-click" class="h-4 w-4"></i>
+              Usar
+            </button>
+          </div>
+          <div class="mt-4 grid gap-3">
+            ${PACK_LEVELS.map((level) => `
+              <div class="rounded-xl border border-line bg-white p-3">
+                <p class="text-sm font-black text-slate-700">${sanitize(level)}</p>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                  ${PACK_MODES.map((mode) => {
+                    const template = getPackTemplate(packType.classCount, level, mode);
+                    return `
+                      <label class="grid gap-2 text-xs font-black uppercase text-slate-500">
+                        ${sanitize(mode)}
+                        <input class="field" data-template-price="${template?.id || ""}" type="number" min="0" step="0.01" value="${Number(template?.amount || 0)}" />
+                      </label>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    function renderPackTemplateGroups() {
+      const target = document.getElementById("packTemplateGroups");
+      const selected = selectedPackTemplate();
+      if (!target) return;
+      if (selected && !state.expandedPackGroup) state.expandedPackGroup = Number(selected.classCount);
+      target.innerHTML = PACK_TYPES.map((packType) => {
+        const templates = state.packTemplates.filter((template) => Number(template.classCount) === packType.classCount);
+        const isOpen = Number(state.expandedPackGroup) === packType.classCount;
+        const activeInGroup = selected && Number(selected.classCount) === packType.classCount;
+        return `
+          <div class="pack-macro ${activeInGroup ? "active" : ""}">
+            <button class="flex w-full items-center justify-between gap-3 p-3 text-left" type="button" data-toggle-pack-group="${packType.classCount}">
+              <span>
+                <span class="block font-black text-slate-900">${sanitize(packType.label)}</span>
+                <span class="mt-1 block text-xs font-bold text-slate-500">${templates.length} niveles disponibles</span>
+              </span>
+              <i data-lucide="${isOpen ? "chevron-up" : "chevron-down"}" class="h-4 w-4 text-slate-500"></i>
+            </button>
+            <div class="${isOpen ? "grid" : "hidden"} gap-2 border-t border-line bg-slate-50 p-2">
+              ${PACK_LEVELS.map((level) => {
+                const levelTemplates = templates.filter((template) => template.level === level);
+                return `
+                  <div class="rounded-xl border border-line bg-white p-2">
+                    <p class="px-1 pb-2 text-xs font-black uppercase text-slate-400">${sanitize(level)}</p>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                      ${levelTemplates.map((template) => `
+                        <button class="pack-choice rounded-lg border border-line bg-white p-3 text-left text-sm font-black ${selected?.id === template.id ? "active" : ""}" type="button" data-select-template="${template.id}">
+                          <span class="flex items-center justify-between gap-3">
+                            <span>${sanitize(template.mode || "Individual")}</span>
+                            <span>${money.format(Number(template.amount || 0))}</span>
+                          </span>
+                        </button>
+                      `).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectedPackTemplate() {
+      const id = document.getElementById("packTemplateSelect")?.value;
+      return state.packTemplates.find((template) => template.id === id) || state.packTemplates[0] || null;
+    }
+
+    function setPackFieldsEditable(isEditable) {
+      document.getElementById("packClassCount").readOnly = true;
+      document.getElementById("packAmount").readOnly = !isEditable;
+      document.getElementById("editPackSaleBtn").classList.toggle("btn-primary", isEditable);
+      document.getElementById("editPackSaleBtn").classList.toggle("btn-muted", !isEditable);
+    }
+
+    function applySelectedPackTemplate(lockFields = true) {
+      const template = selectedPackTemplate();
+      if (!template) return;
+      document.getElementById("packClassCount").value = template.classCount;
+      document.getElementById("packAmount").value = Number(template.amount || 0);
+      if (lockFields) setPackFieldsEditable(false);
+    }
+
+    function clearPackTemplateForm() {
+      document.getElementById("templateId").value = "";
+      document.getElementById("templateLevel").value = "Primaria";
+      document.getElementById("templateMode").value = "Individual";
+      document.getElementById("templateClasses").value = "1";
+      document.getElementById("templatePrice").value = "";
+    }
+
+    function editPackTemplate(templateId) {
+      const template = state.packTemplates.find((item) => item.id === templateId);
+      if (!template) return;
+      document.getElementById("templateId").value = template.id;
+      document.getElementById("templateLevel").value = template.level || "Primaria";
+      document.getElementById("templateMode").value = template.mode || "Individual";
+      document.getElementById("templateClasses").value = template.classCount;
+      document.getElementById("templatePrice").value = Number(template.amount || 0);
+      document.getElementById("templatePrice").focus();
+    }
+
+    function deletePackTemplate(templateId) {
+      if (!confirm("Resetear el precio de este pack a $0?")) return;
+      state.packTemplates = state.packTemplates.map((template) => template.id === templateId ? { ...template, amount: 0 } : template);
+      clearPackTemplateForm();
+      refreshUI();
+    }
+
+    function updatePackTemplatePrice(templateId, amount) {
+      if (!templateId || amount < 0) return;
+      state.packTemplates = state.packTemplates.map((template) => template.id === templateId ? { ...template, amount } : template);
+      const selected = selectedPackTemplate();
+      if (selected?.id === templateId) document.getElementById("packAmount").value = amount;
+      refreshUI();
+    }
+
+    function resetAllPackPrices() {
+      if (!confirm("Resetear todos los precios de packs a $0?")) return;
+      state.packTemplates = state.packTemplates.map((template) => ({ ...template, amount: 0 }));
+      refreshUI();
+    }
+
+    function handlePackTemplateSubmit(event) {
+      event.preventDefault();
+      const templateId = document.getElementById("templateId").value;
+      const level = document.getElementById("templateLevel").value;
+      const mode = document.getElementById("templateMode").value;
+      const classCount = Number(document.getElementById("templateClasses").value);
+      const amount = Number(document.getElementById("templatePrice").value);
+      const isAllowedPack = PACK_TYPES.some((pack) => pack.classCount === classCount);
+      if (!PACK_LEVELS.includes(level) || !PACK_MODES.includes(mode) || !isAllowedPack || amount < 0) {
+        alert("Solo se permiten Clase suelta, Pack 4 o Pack 8 para Primaria, Secundaria o Universitario, en modalidad Individual o Compartida.");
+        return;
+      }
+      const template = { id: templateId || uid("TPL"), name: packTemplateName(classCount, level, mode), level, mode, classCount, amount };
+      const exists = state.packTemplates.some((item) => item.id !== templateId && item.level === level && (item.mode || "Individual") === mode && Number(item.classCount) === classCount);
+      if (exists) {
+        alert("Ese pack ya existe. Usá el lapicito para editar su precio.");
+        return;
+      }
+      if (templateId) {
+        state.packTemplates = state.packTemplates.map((item) => item.id === templateId ? template : item);
+      } else {
+        state.packTemplates.push(template);
+      }
+      clearPackTemplateForm();
+      refreshUI();
+      document.getElementById("packTemplateSelect").value = template.id;
+      applySelectedPackTemplate();
+    }
+
+    function renderScheduleSelect() {
+      const select = document.getElementById("scheduleStudentId");
+      if (!select) return;
+      select.innerHTML = state.students.length
+        ? [...state.students].sort((a, b) => a.fullName.localeCompare(b.fullName, "es")).map((student) => `<option value="${student.id}">${sanitize(student.fullName)} · ${student.remainingClasses} clases</option>`).join("")
+        : `<option value="">No hay alumnos cargados</option>`;
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      if (!grid) return;
+      const cursor = state.calendarCursor;
+      const year = cursor.getFullYear();
+      const month = cursor.getMonth();
+      const first = new Date(year, month, 1);
+      const last = new Date(year, month + 1, 0);
+      const startOffset = (first.getDay() + 6) % 7;
+      const totalCells = Math.ceil((startOffset + last.getDate()) / 7) * 7;
+      const today = todayISO();
+      document.getElementById("calendarTitle").textContent = formatMonthLabel(cursor);
+
+      grid.innerHTML = Array.from({ length: totalCells }, (_, index) => {
+        const dayNumber = index - startOffset + 1;
+        const inMonth = dayNumber >= 1 && dayNumber <= last.getDate();
+        const iso = inMonth ? `${year}-${String(month + 1).padStart(2, "0")}-${String(dayNumber).padStart(2, "0")}` : "";
+        const items = inMonth ? state.schedules.filter((item) => item.date === iso).sort((a, b) => (a.time || "").localeCompare(b.time || "")) : [];
+        return `
+          <div class="calendar-day ${iso === today ? "is-today" : ""} rounded-lg border border-line bg-white p-2 ${inMonth ? "" : "opacity-40"}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-slate-500">${inMonth ? dayNumber : ""}</span>
+              ${items.length ? `<span class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-black text-brand">${items.length}</span>` : ""}
+            </div>
+            <div class="mt-2 grid gap-1">
+              ${items.slice(0, 3).map((item) => `
+                <button ${item.status === "completed" ? "" : `data-complete-schedule="${item.id}"`} class="truncate rounded-md px-2 py-1 text-left text-[11px] font-black ${item.status === "completed" ? "bg-emerald-50 text-emerald-700 line-through" : "bg-slate-100 text-slate-700"}">
+                  ${sanitize(item.time)} · ${sanitize(studentName(item.studentId))}
+                </button>
+              `).join("")}
+              ${items.length > 3 ? `<p class="text-[11px] font-bold text-slate-400">+${items.length - 3} mas</p>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderMobileCalendarList();
+      renderIcons();
+    }
+
+    function renderMobileCalendarList() {
+      const target = document.getElementById("mobileCalendarList");
+      if (!target) return;
+      const year = state.calendarCursor.getFullYear();
+      const month = state.calendarCursor.getMonth();
+      const monthItems = state.schedules
+        .filter((item) => {
+          const date = new Date(`${item.date}T00:00`);
+          return date.getFullYear() === year && date.getMonth() === month;
+        })
+        .sort((a, b) => scheduleDateTime(a) - scheduleDateTime(b));
+
+      target.innerHTML = monthItems.length ? monthItems.map((item) => `
+        <div class="rounded-lg border border-line bg-slate-50 p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-black">${sanitize(studentName(item.studentId))}</p>
+              <p class="mt-1 text-sm text-slate-500">${formatDate(`${item.date}T${item.time || "00:00"}`, true)}</p>
+              <p class="mt-1 text-sm font-bold text-slate-600">${sanitize(item.topic || "Clase")}</p>
+            </div>
+            <span class="rounded-md px-2.5 py-2 text-xs font-black ${item.status === "completed" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-brand"}">${item.status === "completed" ? "Dictada" : "Programada"}</span>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            ${item.status !== "completed" ? `<button class="btn btn-teal" data-complete-schedule="${item.id}"><i data-lucide="check" class="h-4 w-4"></i>Marcar dictada</button>` : ""}
+            <button class="btn bg-red-50 text-red-700" data-delete-schedule="${item.id}"><i data-lucide="trash-2" class="h-4 w-4"></i>Eliminar</button>
+          </div>
+        </div>
+      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">No hay clases en este mes.</div>`;
+    }
+
+    function renderScheduleHistory() {
+      const container = document.getElementById("scheduleHistory");
+      if (!container) return;
+      const sorted = [...state.schedules].sort((a, b) => scheduleDateTime(a) - scheduleDateTime(b)).slice(0, 12);
+      container.innerHTML = sorted.length ? sorted.map((item) => `
+        <div class="grid gap-3 rounded-lg border border-line bg-slate-50 p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+          <div class="min-w-0">
+            <p class="font-black">${sanitize(studentName(item.studentId))}</p>
+            <p class="mt-1 text-sm text-slate-500">${formatDate(`${item.date}T${item.time || "00:00"}`, true)} · ${sanitize(item.topic || "Clase")}</p>
+            ${item.notes ? `<p class="mt-1 text-sm text-slate-500">${sanitize(item.notes)}</p>` : ""}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="rounded-md px-2.5 py-2 text-xs font-black ${item.status === "completed" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-brand"}">${item.status === "completed" ? "Dictada" : "Programada"}</span>
+            ${item.status !== "completed" ? `<button class="btn btn-teal" data-complete-schedule="${item.id}"><i data-lucide="check" class="h-4 w-4"></i>Dictada</button>` : ""}
+            <button class="btn bg-red-50 text-red-700" data-delete-schedule="${item.id}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+          </div>
+        </div>
+      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Todavia no hay clases programadas.</div>`;
+      renderIcons();
+    }
+
+    function renderUpcomingDashboard() {
+      const target = document.getElementById("upcomingDashboard");
+      if (!target) return;
+      const now = new Date();
+      const upcoming = [...state.schedules]
+        .filter((item) => item.status !== "completed" && scheduleDateTime(item) >= now)
+        .sort((a, b) => scheduleDateTime(a) - scheduleDateTime(b))
+        .slice(0, 4);
+      target.innerHTML = upcoming.length ? upcoming.map((item) => `
+        <div class="rounded-lg border border-line bg-slate-50 p-3">
+          <p class="font-black">${sanitize(studentName(item.studentId))}</p>
+          <p class="mt-1 text-sm text-slate-500">${formatDate(`${item.date}T${item.time || "00:00"}`, true)} · ${sanitize(item.topic || "Clase")}</p>
+        </div>
+      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Sin clases próximas cargadas.</div>`;
+    }
+
+    function renderStudentsTable() {
+      const query = document.getElementById("studentSearch").value.trim().toLowerCase();
+      const filtered = state.students.filter((student) => `${student.fullName} ${student.email} ${student.phone}`.toLowerCase().includes(query));
+      const container = document.getElementById("studentsTable");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="rounded-lg border border-line bg-slate-50 p-8 text-center font-bold text-slate-500">No hay alumnos para esa busqueda.</div>`;
+        return;
+      }
+      container.innerHTML = `
+        <div class="hidden grid-cols-[1.15fr_1fr_0.75fr_0.7fr_1fr] gap-3 rounded-lg border border-line bg-slate-50 px-4 py-3 text-xs font-black uppercase text-slate-500 lg:grid">
+          <span>Alumno</span><span>Contacto</span><span>Pack</span><span>Saldo</span><span>Acciones</span>
+        </div>
+        <div class="mt-3 grid gap-3">
+          ${filtered.map((student) => {
+            const pack = currentPack(student);
+            return `
+              <article class="grid gap-3 rounded-lg border border-line bg-white p-4 lg:grid-cols-[1.15fr_1fr_0.75fr_0.7fr_1fr] lg:items-center">
+                <div class="min-w-0">
+                  <p class="font-black">${sanitize(student.fullName)}</p>
+                  <p class="mt-1 line-clamp-2 text-sm text-slate-500">${sanitize(student.notes || "Sin notas")}</p>
+                </div>
+                <div class="min-w-0 text-sm">
+                  <a class="block font-black text-brand" href="tel:${sanitize(student.phone)}">${sanitize(student.phone)}</a>
+                  <a class="mt-1 block truncate text-slate-500" href="mailto:${sanitize(student.email)}">${sanitize(student.email)}</a>
+                </div>
+                <div class="text-sm font-bold text-slate-600">${pack ? sanitize(pack.packLabel) : "Sin pack"}</div>
+                <div><span class="rounded-md bg-blue-50 px-2.5 py-1 text-sm font-black text-brand">${student.remainingClasses}</span></div>
+                <div class="flex flex-wrap gap-2">
+                  <button class="btn btn-dark" data-view-student="${student.id}"><i data-lucide="eye" class="h-4 w-4"></i>Perfil</button>
+                  <a class="btn bg-emerald-50 text-emerald-700" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer"><i data-lucide="message-circle" class="h-4 w-4"></i>WhatsApp</a>
+                  <button class="btn bg-red-50 text-red-700" data-delete-student="${student.id}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+      renderIcons();
+    }
+
+    function renderAttendanceFeed(targetId, limit = 6) {
+      const feed = state.students
+        .flatMap((student) => student.attendance.filter((entry) => !entry.hidden).map((entry) => ({ id: entry.id, studentId: student.id, studentName: student.fullName, date: entry.date })))
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .slice(0, limit);
+      document.getElementById(targetId).innerHTML = feed.length ? feed.map((item) => `
+        <div class="rounded-lg border border-line bg-slate-50 p-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-black">${sanitize(item.studentName)}</p>
+              <p class="mt-1 text-sm text-slate-500">${formatDate(item.date, true)}</p>
+            </div>
+            <button class="btn btn-muted min-h-0 px-2 py-1 text-xs" data-hide-attendance="${item.id}" type="button"><i data-lucide="eye-off" class="h-3.5 w-3.5"></i></button>
+          </div>
+        </div>
+      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Sin asistencias todavia.</div>`;
+      renderIcons();
+    }
+
+    function renderContactCards() {
+      const cards = [...state.students].sort((a, b) => a.fullName.localeCompare(b.fullName, "es")).slice(0, 3);
+      const markup = cards.map((student) => `
+        <div class="flex items-center justify-between gap-3 rounded-lg border border-line bg-slate-50 p-3">
+          <div class="min-w-0">
+            <p class="truncate font-black">${sanitize(student.fullName)}</p>
+            <a href="tel:${sanitize(student.phone)}" class="text-sm font-bold text-brand">${sanitize(student.phone)}</a>
+          </div>
+          <a class="btn bg-emerald-50 text-emerald-700" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer"><i data-lucide="message-circle" class="h-4 w-4"></i></a>
+        </div>
+      `).join("");
+      document.getElementById("contactCardsCompact").innerHTML = markup || `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Sin alumnos.</div>`;
+      renderIcons();
+    }
+
+    function renderPacksHistory() {
+      const packs = visiblePacks().sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate));
+      document.getElementById("packsHistory").innerHTML = packs.length ? packs.map((pack) => `
+        <div class="grid gap-3 rounded-lg border border-line bg-slate-50 p-4 md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:items-center">
+          <div class="min-w-0">
+            <p class="font-black">${sanitize(pack.studentName)}</p>
+            <p class="mt-1 text-sm text-slate-500">${sanitize(pack.packLabel)} · ${formatDate(pack.purchaseDate)}</p>
+          </div>
+          <p class="font-black text-brand">${money.format(pack.amount)}</p>
+          <button class="btn btn-muted" data-open-voucher="${pack.id}"><i data-lucide="qr-code" class="h-4 w-4"></i>QR</button>
+          <button class="btn btn-muted" data-hide-pack="${pack.id}" type="button"><i data-lucide="eye-off" class="h-4 w-4"></i>Ocultar</button>
+        </div>
+      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Sin packs cargados.</div>`;
+      renderIcons();
+    }
+
+    function renderVoucherCard(targetId, transactionId = null) {
+      const target = document.getElementById(targetId);
+      const student = transactionId ? state.students.find((item) => item.packs.some((pack) => pack.id === transactionId)) : state.students[0];
+      const pack = transactionId ? student?.packs.find((item) => item.id === transactionId) : (student ? currentPack(student) : null);
+      if (!student || !pack) {
+        target.innerHTML = `<div class="p-5 text-sm font-bold text-slate-500">Cargá un pack para generar un voucher.</div>`;
+        return;
+      }
+      target.innerHTML = `
+        <div class="ticket-hero p-5 text-white">
+          <div class="relative z-10 flex items-start justify-between gap-3">
+            <div>
+              <p class="ticket-micro text-[10px] font-black uppercase text-white/60">Matematiks Clases · Access Pass</p>
+              <h4 class="mt-2 text-3xl font-black leading-none">Voucher académico</h4>
+              <p class="mt-2 text-sm font-bold text-white/78">Control de asistencia y saldo de clases</p>
+            </div>
+            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-xl font-black ring-1 ring-white/20">M</div>
+          </div>
+          <div class="relative z-10 mt-5 rounded-2xl bg-white/12 p-3 ring-1 ring-white/20">
+            <p class="ticket-micro text-[10px] font-black uppercase text-white/55">Plan contratado</p>
+            <p class="mt-1 text-xl font-black">${sanitize(pack.packLabel)}</p>
+          </div>
+        </div>
+        <div class="ticket-cut p-5 text-sm">
+          <div class="grid gap-2">
+            <div class="ticket-chip rounded-2xl p-3">
+              <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Alumno</span>
+              <strong class="mt-1 block text-lg text-slate-950">${sanitize(student.fullName)}</strong>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Clases</span><strong class="mt-1 block text-xl">${pack.classCount}</strong></div>
+              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Nivel</span><strong class="mt-1 block">${sanitize(pack.level || "General")}</strong></div>
+            </div>
+            <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Modalidad</span><strong class="mt-1 block">${sanitize(pack.mode || "Individual")}</strong></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Monto</span><strong class="mt-1 block">${money.format(pack.amount)}</strong></div>
+              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Fecha</span><strong class="mt-1 block">${formatDate(pack.purchaseDate)}</strong></div>
+            </div>
+            <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">ID transacción</span><strong class="ticket-micro mt-1 block break-all text-[11px]">${sanitize(pack.id)}</strong></div>
+          </div>
+        </div>
+        <div class="ticket-body p-5 text-center">
+          <div class="mx-auto rounded-[28px] bg-white p-3 shadow-soft ring-1 ring-blue-100">
+            <div id="${targetId}Qr" class="mx-auto grid min-h-[148px] w-[148px] place-items-center rounded-2xl border border-line bg-white p-2"></div>
+          </div>
+          <p class="ticket-micro mt-4 text-[10px] font-black uppercase text-slate-400">QR verificable de asistencia</p>
+          <p class="ticket-micro mt-2 break-all text-[10px] font-bold text-slate-500">${sanitize(pack.voucherCode)}</p>
+          <p class="mt-4 rounded-2xl bg-slate-900 px-3 py-2 text-xs font-black text-white">Presentar al iniciar la clase</p>
+        </div>
+      `;
+      new QRCode(document.getElementById(`${targetId}Qr`), {
+        text: pack.voucherCode,
+        width: 128,
+        height: 128,
+        colorDark: "#10225f",
+        colorLight: "#ffffff"
+      });
+    }
+
+    function renderProfile(studentId) {
+      const student = getStudentById(studentId);
+      if (!student) return;
+      document.getElementById("profileTitle").textContent = student.fullName;
+      document.getElementById("profileBody").innerHTML = `
+        <div class="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <div class="rounded-lg border border-line bg-slate-50 p-4">
+            <p class="text-xs font-black uppercase text-slate-500">Contacto</p>
+            <div class="mt-4 grid gap-3 text-sm">
+              <p><strong>ID:</strong> ${sanitize(student.id)}</p>
+              <p><strong>Telefono:</strong> <a class="text-brand font-black" href="tel:${sanitize(student.phone)}">${sanitize(student.phone)}</a></p>
+              <p><strong>Email:</strong> ${sanitize(student.email)}</p>
+              <p><strong>Saldo:</strong> ${student.remainingClasses} clases</p>
+              <p><strong>Total:</strong> ${money.format(totalRevenue(student))}</p>
+            </div>
+            <div class="mt-4 grid gap-2">
+              <a class="btn btn-primary" href="tel:${sanitize(student.phone)}"><i data-lucide="phone" class="h-4 w-4"></i>Llamar</a>
+              <a class="btn bg-emerald-50 text-emerald-700" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer"><i data-lucide="message-circle" class="h-4 w-4"></i>WhatsApp</a>
+            </div>
+          </div>
+          <div class="grid gap-4">
+            <div class="rounded-lg border border-line bg-white p-4">
+              <p class="text-xs font-black uppercase text-slate-500">Notas</p>
+              <p class="mt-3 text-sm text-slate-600">${sanitize(student.notes || "Sin notas.")}</p>
+            </div>
+            <div class="rounded-lg border border-line bg-white p-4">
+              <p class="font-black">Packs</p>
+              <div class="mt-3 grid gap-2">${student.packs.filter((pack) => !pack.hidden).map((pack) => `<div class="rounded-lg bg-slate-50 p-3 text-sm"><strong>${sanitize(pack.packLabel)}</strong> · ${money.format(pack.amount)} · ${formatDate(pack.purchaseDate)}</div>`).join("") || "Sin packs visibles"}</div>
+            </div>
+            <div class="rounded-lg border border-line bg-white p-4">
+              <p class="font-black">Asistencias</p>
+              <div class="mt-3 grid gap-2">${student.attendance.filter((entry) => !entry.hidden).map((entry) => `<div class="rounded-lg bg-slate-50 p-3 text-sm">${formatDate(entry.date, true)}</div>`).join("") || "Sin asistencias visibles"}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal("profileModal");
+      renderIcons();
+    }
+
+    function renderVoucher(transactionId) {
+      state.lastVoucherTransactionId = transactionId;
+      renderVoucherCard("voucherCapture", transactionId);
+      renderVoucherCard("voucherPreviewSlot", transactionId);
+      openModal("voucherModal");
+      persistState();
+    }
+
+    function completeSchedule(scheduleId) {
+      const schedule = state.schedules.find((item) => item.id === scheduleId);
+      if (!schedule || schedule.status === "completed") return;
+      const student = getStudentById(schedule.studentId);
+      if (!student) {
+        alert("No se encontro el alumno de esta clase.");
+        return;
+      }
+      if (student.remainingClasses <= 0) {
+        alert("El alumno no tiene clases disponibles para descontar.");
+        return;
+      }
+      student.remainingClasses -= 1;
+      schedule.status = "completed";
+      schedule.completedAt = new Date().toISOString();
+      student.attendance.unshift({
+        id: uid("ATT"),
+        transactionId: currentPack(student)?.id || null,
+        scheduleId,
+        date: scheduleDateTime(schedule).toISOString()
+      });
+      refreshUI();
+    }
+
+    function deleteSchedule(scheduleId) {
+      if (!confirm("Eliminar esta clase de la agenda?")) return;
+      state.schedules = state.schedules.filter((item) => item.id !== scheduleId);
+      refreshUI();
+    }
+
+    function handleScheduleSubmit(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const student = getStudentById(document.getElementById("scheduleStudentId").value);
+      if (!student) {
+        alert("Primero cargá un alumno.");
+        return;
+      }
+      state.schedules.push({
+        id: uid("CLS"),
+        studentId: student.id,
+        date: data.get("date"),
+        time: data.get("time"),
+        topic: data.get("topic").trim(),
+        notes: data.get("notes").trim(),
+        status: "scheduled",
+        createdAt: new Date().toISOString()
+      });
+      form.reset();
+      document.getElementById("scheduleDate").value = todayISO();
+      refreshUI();
+    }
+
+    function generateCanvasContent() {
+      const topic = document.getElementById("aiTopic").value.trim() || "Matemática";
+      const level = document.getElementById("aiLevel").value;
+      const tone = document.getElementById("aiTone").value;
+      const palette = document.getElementById("aiPalette").value;
+      const paletteMap = {
+        blue: "linear-gradient(135deg, rgba(36, 88, 211, 0.96), rgba(15, 159, 142, 0.94))",
+        green: "linear-gradient(135deg, rgba(12, 104, 72, 0.96), rgba(14, 165, 129, 0.92))",
+        coral: "linear-gradient(135deg, rgba(249, 115, 91, 0.96), rgba(245, 165, 36, 0.92))",
+        dark: "linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(36, 88, 211, 0.88))"
+      };
+      const hookByTone = {
+        "Claro y motivador": "Aprendelo simple",
+        "Tip rapido": "Tip en 30 segundos",
+        "Desafio para historias": "Desafio matematico",
+        "Explicacion paso a paso": "Paso a paso"
+      };
+      const steps = [
+        `Detecta que te estan pidiendo en ${topic}.`,
+        "Ordena los datos antes de resolver.",
+        "Comproba el resultado con una cuenta inversa."
+      ];
+      const formulas = topic.toLowerCase().includes("func") ? ["f(x)=mx+b", "pendiente", "grafico"] :
+        topic.toLowerCase().includes("deriv") ? ["f'(x)", "limite", "tangente"] :
+        topic.toLowerCase().includes("fracc") ? ["a/b", "mcm", "simplificar"] :
+        ["x + a = b", "pasar terminos", "verificar"];
+
+      document.getElementById("socialCanvas").style.background = `${paletteMap[palette]}, #2458d3`;
+      document.getElementById("canvasLevel").textContent = level;
+      document.getElementById("canvasHook").textContent = hookByTone[tone] || "Tip matematico";
+      document.getElementById("canvasTitle").textContent = `${topic} sin miedo`;
+      document.getElementById("canvasSubtitle").textContent = `Una guia clara para entender ${topic.toLowerCase()} y practicar con mas confianza.`;
+      document.getElementById("canvasSteps").innerHTML = steps.map((step, index) => `
+        <div class="rounded-lg bg-white/14 p-3">${index + 1}. ${sanitize(step)}</div>
+      `).join("");
+      document.getElementById("formulaChips").innerHTML = formulas.map((formula) => `
+        <span class="formula-chip rounded-md px-3 py-2 text-xs font-black">${sanitize(formula)}</span>
+      `).join("");
+      document.getElementById("canvasCTA").textContent = "Guardalo y mandanos mensaje para practicarlo en clase.";
+      document.getElementById("aiCaption").textContent = `Mini guia de ${topic} para ${level.toLowerCase()}. Guardala, practicá un ejercicio y escribinos si querés verlo paso a paso en Matematiks Clases.`;
+    }
+
+    function generateProCanvasContent() {
+      const topic = document.getElementById("aiTopic").value.trim() || "Matematica";
+      const level = document.getElementById("aiLevel").value;
+      const format = document.getElementById("aiFormat").value;
+      const tone = document.getElementById("aiTone").value;
+      const palette = document.getElementById("aiPalette").value;
+      const goal = document.getElementById("aiGoal").value;
+      const extra = document.getElementById("aiExtra").value.trim();
+      const topicLower = topic.toLowerCase();
+      const paletteMap = {
+        blueprint: { bg: "radial-gradient(circle at 18% 10%, rgba(255,255,255,0.24), transparent 24%), linear-gradient(135deg, #2458d3, #0f9f8e)", accent: "text-cyan-100", chip: "bg-white/14" },
+        chalk: { bg: "radial-gradient(circle at 20% 0%, rgba(255,255,255,0.14), transparent 30%), linear-gradient(135deg, #0f3d32, #0b6b55)", accent: "text-emerald-100", chip: "bg-white/12" },
+        sunset: { bg: "radial-gradient(circle at 18% 10%, rgba(255,255,255,0.24), transparent 24%), linear-gradient(135deg, #f9735b, #f5a524)", accent: "text-orange-50", chip: "bg-white/16" },
+        noir: { bg: "radial-gradient(circle at 22% 12%, rgba(36,88,211,0.32), transparent 28%), linear-gradient(135deg, #111827, #1e293b)", accent: "text-blue-100", chip: "bg-white/10" }
+      };
+      const paletteData = paletteMap[palette] || paletteMap.blueprint;
+      const hookByTone = {
+        "Clase premium": "Clase express",
+        "Tip rapido": "Tip en 30 segundos",
+        "Desafio viral": "Desafio matematico",
+        "Explicacion paso a paso": "Paso a paso"
+      };
+      const formulas = topicLower.includes("func") ? ["f(x)=mx+b", "m = pendiente", "b = ordenada"] :
+        topicLower.includes("deriv") ? ["f'(x)", "lim h->0", "recta tangente"] :
+        topicLower.includes("fracc") ? ["a/b", "MCM", "simplificar"] :
+        topicLower.includes("trig") ? ["sen(x)", "cos(x)", "tan(x)"] :
+        ["x + a = b", "x = b - a", "verificar"];
+      const steps = [
+        `Identifica que dato te pide el ejercicio de ${topic}.`,
+        "Ordena la informacion y escribe una estrategia antes de calcular.",
+        "Resuelve una parte por vez y verifica con el camino inverso."
+      ];
+      const mainTitle = tone === "Desafio viral" ? `Â¿Podes resolver ${topic} sin trabarte?` : `${topic} sin miedo`;
+      const subtitle = extra
+        ? `${extra}. Una guia clara para practicar con metodo y llegar al resultado con confianza.`
+        : `Una guia clara para ${level.toLowerCase()} con pasos simples, errores comunes y una forma de revisar tu resultado.`;
+      const cta = goal.includes("WhatsApp")
+        ? "Escribinos por WhatsApp y lo practicamos en clase."
+        : goal.includes("Promocionar")
+          ? "Clases particulares para entender, practicar y aprobar."
+          : goal.includes("interaccion")
+            ? "Responde la historia con tu resultado y lo revisamos."
+            : "Guardalo para estudiar antes de tu proxima clase.";
+      const chips = formulas.map((formula) => `<span class="formula-chip rounded-md px-3 py-2 text-xs font-black">${sanitize(formula)}</span>`).join("");
+      const stepCards = steps.map((step, index) => `
+        <div class="rounded-lg ${paletteData.chip} border border-white/18 p-4">
+          <p class="text-xs font-black uppercase text-white/55">Paso ${index + 1}</p>
+          <p class="mt-2 text-sm font-bold leading-6">${sanitize(step)}</p>
+        </div>
+      `).join("");
+      const canvas = document.getElementById("socialCanvas");
+      canvas.className = `social-canvas canvas-grid p-8 md:p-10 ${format === "story" ? "story-format" : ""} ${format === "carousel" ? "carousel-format" : ""}`;
+      canvas.style.background = paletteData.bg;
+
+      if (format === "carousel") {
+        canvas.innerHTML = `
+          <div class="math-watermark">âˆ‘</div>
+          <div class="relative z-10 flex min-h-[640px] flex-col">
+            <div class="flex items-center justify-between text-xs font-black uppercase text-white/68">
+              <span>Matematiks Clases</span>
+              <span>${sanitize(level)}</span>
+            </div>
+            <div class="mt-10 grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+              <div>
+                <p class="${paletteData.accent} text-sm font-black uppercase">${sanitize(hookByTone[tone] || "Clase express")}</p>
+                <h2 class="mt-4 text-5xl font-black leading-none">${sanitize(mainTitle)}</h2>
+                <p class="mt-5 text-lg font-bold leading-8 text-white/82">${sanitize(subtitle)}</p>
+                <div class="mt-6 flex flex-wrap gap-2">${chips}</div>
+              </div>
+              <div class="grid gap-3">
+                <div class="carousel-slide p-5"><p class="text-xs font-black uppercase text-white/55">Slide 1</p><h3 class="mt-2 text-2xl font-black">El error mas comun</h3><p class="mt-3 text-sm font-bold leading-6 text-white/78">Empezar a calcular sin entender que dato se busca.</p></div>
+                <div class="carousel-slide p-5"><p class="text-xs font-black uppercase text-white/55">Slide 2</p><h3 class="mt-2 text-2xl font-black">La estrategia</h3><p class="mt-3 text-sm font-bold leading-6 text-white/78">${sanitize(steps[1])}</p></div>
+                <div class="carousel-slide p-5"><p class="text-xs font-black uppercase text-white/55">Slide 3</p><h3 class="mt-2 text-2xl font-black">Chequeo final</h3><p class="mt-3 text-sm font-bold leading-6 text-white/78">${sanitize(steps[2])}</p></div>
+              </div>
+            </div>
+            <div class="mt-auto flex items-end justify-between gap-4 pt-8"><p class="max-w-xl text-base font-black">${sanitize(cta)}</p><div class="rounded-lg bg-white px-4 py-3 text-sm font-black text-slate-900">@matematiks.clases</div></div>
+          </div>
+        `;
+      } else {
+        canvas.innerHTML = `
+          <div class="math-watermark">${format === "story" ? "Ï€" : "âˆš"}</div>
+          <div class="relative z-10 flex min-h-[500px] flex-col ${format === "story" ? "min-h-[570px]" : "md:min-h-[680px]"}">
+            <div class="flex items-center justify-between gap-3 text-xs font-black uppercase text-white/68"><span>Matematiks Clases</span><span>${sanitize(level)}</span></div>
+            <div class="${format === "story" ? "mt-16" : "mt-14"}">
+              <p class="${paletteData.accent} text-sm font-black uppercase">${sanitize(hookByTone[tone] || "Clase express")}</p>
+              <h2 class="${format === "story" ? "text-5xl" : "text-6xl"} mt-4 font-black leading-none">${sanitize(mainTitle)}</h2>
+              <p class="mt-6 max-w-2xl text-lg font-bold leading-8 text-white/82">${sanitize(subtitle)}</p>
+            </div>
+            <div class="mt-8 grid gap-3 ${format === "story" ? "" : "md:grid-cols-3"}">${stepCards}</div>
+            <div class="mt-7 flex flex-wrap gap-2">${chips}</div>
+            <div class="mt-auto flex flex-col gap-4 pt-8 md:flex-row md:items-end md:justify-between"><p class="max-w-xl text-base font-black">${sanitize(cta)}</p><div class="rounded-lg bg-white px-4 py-3 text-sm font-black text-slate-900">@matematiks.clases</div></div>
+          </div>
+        `;
+      }
+
+      document.getElementById("aiCaptionBadge").textContent = format === "story" ? "Historia 9:16" : format === "carousel" ? "Carrusel" : "Post cuadrado";
+      document.getElementById("aiCaption").textContent = `${mainTitle}. ${subtitle} ${cta} #Matematica #ClasesParticulares #EstudiarMejor`;
+      document.getElementById("aiCopyBlocks").innerHTML = [
+        ["Gancho", mainTitle],
+        ["Historia", `Primero entendemos ${topic.toLowerCase()}, despues practicamos con ejercicios guiados.`],
+        ["CTA", cta]
+      ].map(([label, text]) => `
+        <div class="rounded-lg border border-line bg-white p-4">
+          <p class="text-xs font-black uppercase text-slate-500">${label}</p>
+          <p class="mt-2 text-sm font-bold text-slate-700">${sanitize(text)}</p>
+        </div>
+      `).join("");
+    }
+
+    function playSuccessSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const gain = audioContext.createGain();
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.18, audioContext.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.35);
+        gain.connect(audioContext.destination);
+        [660, 880].forEach((frequency, index) => {
+          const oscillator = audioContext.createOscillator();
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime + index * 0.09);
+          oscillator.connect(gain);
+          oscillator.start(audioContext.currentTime + index * 0.09);
+          oscillator.stop(audioContext.currentTime + 0.34 + index * 0.04);
+        });
+      } catch (error) {
+        console.error("No se pudo reproducir sonido de exito", error);
+      }
+    }
+
+    function showScanSuccess(student) {
+      const toast = document.getElementById("scanToast");
+      const pack = currentPack(student);
+      const total = Math.max(pack?.classCount || student.remainingClasses || 1, 1);
+      const progress = Math.max(0, Math.min(100, Math.round((student.remainingClasses / total) * 100)));
+      document.getElementById("scanToastTitle").textContent = `Bienvenida, ${student.fullName}`;
+      document.getElementById("scanToastText").textContent = "Clase descontada correctamente.";
+      document.getElementById("scanToastCounter").textContent = `Quedan ${student.remainingClasses} clases disponibles.`;
+      document.getElementById("scanToastBar").style.width = `${progress}%`;
+      toast.classList.add("show");
+      renderIcons();
+      playSuccessSound();
+      window.clearTimeout(showScanSuccess.timer);
+      showScanSuccess.timer = window.setTimeout(() => toast.classList.remove("show"), 5000);
+    }
+
+    function refreshUI() {
+      persistState();
+      renderMetrics();
+      renderSidebarStats();
+      renderTopStudents();
+      renderQuickInsights();
+      renderStudentAlerts();
+      renderStudentSelect();
+      renderPackTemplates();
+      renderScheduleSelect();
+      renderStudentsTable();
+      renderAttendanceFeed("attendanceFeed", 5);
+      renderAttendanceFeed("attendanceFeedDashboard", 4);
+      renderContactCards();
+      renderPacksHistory();
+      renderCalendar();
+      renderScheduleHistory();
+      renderUpcomingDashboard();
+      renderVoucherCard("voucherPreviewSlot", state.lastVoucherTransactionId);
+      renderIcons();
+    }
+
+    function handleStudentSubmit(event) {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      state.students.unshift({
+        id: uid("ALU"),
+        fullName: data.get("fullName").trim(),
+        phone: data.get("phone").trim(),
+        email: data.get("email").trim(),
+        notes: data.get("notes").trim(),
+        remainingClasses: 0,
+        createdAt: new Date().toISOString(),
+        packs: [],
+        attendance: []
+      });
+      event.currentTarget.reset();
+      refreshUI();
+    }
+
+    function handlePackSubmit(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const student = getStudentById(document.getElementById("packStudentId").value);
+      const amount = Number(data.get("amount"));
+      const classCount = Number(data.get("classCount"));
+      const template = selectedPackTemplate();
+      const isAllowedPack = PACK_TYPES.some((pack) => pack.classCount === classCount);
+      if (!student || amount < 0 || !isAllowedPack) {
+        alert("Revisá alumno, monto y pack. Solo se permiten clase suelta, 4 u 8 clases.");
+        return;
+      }
+      const isTemplateMatch = template && Number(template.classCount) === classCount && Number(template.amount || 0) === amount;
+      const transactionId = uid("TRX");
+      const pack = {
+        id: transactionId,
+        packLabel: isTemplateMatch ? template.name : `Pack ${classCount} clases`,
+        classCount,
+        amount,
+        purchaseDate: data.get("purchaseDate"),
+        templateId: isTemplateMatch ? template.id : null,
+        level: template?.level || null,
+        mode: template?.mode || "Individual",
+        voucherCode: `matematiks://voucher/${transactionId}`
+      };
+      student.remainingClasses += classCount;
+      student.packs.unshift(pack);
+      state.lastVoucherTransactionId = transactionId;
+      refreshUI();
+      renderVoucher(transactionId);
+      form.reset();
+      document.getElementById("purchaseDate").value = todayISO();
+      document.getElementById("packStudentId").value = student.id;
+      applySelectedPackTemplate();
+    }
+
+    function handleAttendanceSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById("scanCode");
+      const result = document.getElementById("attendanceResult");
+      const code = input.value.trim();
+      const student = findStudentByScan(code);
+      if (!code || !student) {
+        result.className = "mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700";
+        result.textContent = "Error: no se encontro alumno o voucher asociado.";
+        return;
+      }
+      if (student.remainingClasses <= 0) {
+        result.className = "mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700";
+        result.textContent = "Error: el alumno no tiene clases disponibles.";
+        return;
+      }
+      const parsed = parseScanCode(code);
+      const transactionId = parsed.type === "transaction" ? parsed.value : (currentPack(student)?.id || null);
+      student.remainingClasses -= 1;
+      student.attendance.unshift({ id: uid("ATT"), transactionId, date: new Date().toISOString() });
+      input.value = "";
+      refreshUI();
+      result.className = "mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-700";
+      result.textContent = `Clase descontada. Quedan ${student.remainingClasses} clases para ${student.fullName}.`;
+      showScanSuccess(student);
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function deleteStudent(id) {
+      const student = getStudentById(id);
+      if (!student) return;
+      if (!confirm(`Eliminar a ${student.fullName}?`)) return;
+      state.students = state.students.filter((item) => item.id !== id);
+      refreshUI();
+    }
+
+    function hidePack(packId) {
+      const student = state.students.find((item) => item.packs.some((pack) => pack.id === packId));
+      const pack = student?.packs.find((item) => item.id === packId);
+      if (!pack) return;
+      if (!confirm("Ocultar este movimiento del historial visible? No se borra ni afecta las metricas.")) return;
+      pack.hidden = true;
+      refreshUI();
+    }
+
+    function hideAttendance(attendanceId) {
+      const student = state.students.find((item) => item.attendance.some((entry) => entry.id === attendanceId));
+      const entry = student?.attendance.find((item) => item.id === attendanceId);
+      if (!entry) return;
+      if (!confirm("Ocultar esta asistencia del historial visible?")) return;
+      entry.hidden = true;
+      refreshUI();
+    }
+
+    async function startScanner() {
+      if (state.scannerRunning) return;
+      if (typeof Html5Qrcode === "undefined") {
+        setScannerStatus("No se pudo cargar el escaner QR.", "error");
+        return;
+      }
+      try {
+        document.getElementById("scannerIdle").classList.add("hidden");
+        state.qrScanner = state.qrScanner || new Html5Qrcode("reader");
+        await state.qrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            document.getElementById("scanCode").value = decodedText;
+            setScannerStatus("QR detectado. Procesando asistencia...", "success");
+            await stopScanner();
+            document.getElementById("attendanceForm").requestSubmit();
+          },
+          () => {}
+        );
+        state.scannerRunning = true;
+        setScannerStatus("Camara activa. Apunta al QR del voucher.", "neutral");
+      } catch (error) {
+        document.getElementById("scannerIdle").classList.remove("hidden");
+        setScannerStatus("No fue posible iniciar la camara. Revisá permisos o usá carga manual.", "error");
+        console.error(error);
+      }
+    }
+
+    async function stopScanner() {
+      if (!state.qrScanner || !state.scannerRunning) return;
+      try {
+        await state.qrScanner.stop();
+        await state.qrScanner.clear();
+      } catch (error) {
+        console.error(error);
+      } finally {
+        state.scannerRunning = false;
+        document.getElementById("scannerIdle").classList.remove("hidden");
+        setScannerStatus("Escaner detenido.", "neutral");
+      }
+    }
+
+    function setScannerStatus(text, tone) {
+      const el = document.getElementById("scannerStatus");
+      const tones = {
+        neutral: "mt-4 text-sm font-bold text-slate-500",
+        success: "mt-4 text-sm font-bold text-emerald-700",
+        error: "mt-4 text-sm font-bold text-red-700"
+      };
+      el.className = tones[tone] || tones.neutral;
+      el.textContent = text;
+    }
+
+    function downloadVoucher() {
+      html2canvas(document.getElementById("voucherCapture"), { backgroundColor: null, scale: 2 }).then((canvas) => {
+        const link = document.createElement("a");
+        link.download = `voucher-${state.lastVoucherTransactionId || "matematiks"}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+
+    function canvasToBlob(canvas) {
+      return new Promise((resolve) => canvas.toBlob(resolve, "image/png", 0.96));
+    }
+
+    async function buildVoucherImageFile() {
+      const canvas = await html2canvas(document.getElementById("voucherCapture"), { backgroundColor: null, scale: 2 });
+      const blob = await canvasToBlob(canvas);
+      return {
+        file: new File([blob], `voucher-${state.lastVoucherTransactionId || "matematiks"}.png`, { type: "image/png" }),
+        dataUrl: canvas.toDataURL("image/png")
+      };
+    }
+
+    async function sendVoucherWhatsApp() {
+      const link = voucherWhatsAppLink();
+      if (!link) {
+        alert("Primero generá o abrí un voucher.");
+        return;
+      }
+      const { file, dataUrl } = await buildVoucherImageFile();
+      const shareData = {
+        title: "Voucher Matematiks Clases",
+        text: "Te envio el voucher de Matematiks Clases.",
+        files: [file]
+      };
+      if (navigator.canShare?.(shareData)) {
+        await navigator.share(shareData);
+        return;
+      }
+      const downloadLink = document.createElement("a");
+      downloadLink.download = file.name;
+      downloadLink.href = dataUrl;
+      downloadLink.click();
+      window.open(link, "_blank", "noopener,noreferrer");
+    }
+
+    function setupEvents() {
+      document.querySelectorAll("[data-view-target]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.viewTarget)));
+      document.getElementById("studentForm").addEventListener("submit", handleStudentSubmit);
+      document.getElementById("packForm").addEventListener("submit", handlePackSubmit);
+      document.getElementById("packTemplateForm").addEventListener("submit", handlePackTemplateSubmit);
+      document.getElementById("packTemplateSelect").addEventListener("change", () => {
+        const template = selectedPackTemplate();
+        state.expandedPackGroup = Number(template?.classCount || state.expandedPackGroup);
+        applySelectedPackTemplate();
+        renderPackTemplateGroups();
+        renderIcons();
+      });
+      document.getElementById("editPackSaleBtn").addEventListener("click", () => {
+        setPackFieldsEditable(document.getElementById("packAmount").readOnly);
+      });
+      document.getElementById("clearTemplateFormBtn").addEventListener("click", resetAllPackPrices);
+      document.getElementById("scheduleForm").addEventListener("submit", handleScheduleSubmit);
+      document.getElementById("attendanceForm").addEventListener("submit", handleAttendanceSubmit);
+      document.getElementById("aiCanvasForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        generateProCanvasContent();
+      });
+      document.getElementById("studentSearch").addEventListener("input", renderStudentsTable);
+      document.getElementById("downloadVoucherBtn").addEventListener("click", downloadVoucher);
+      document.getElementById("sendVoucherWhatsAppBtn").addEventListener("click", sendVoucherWhatsApp);
+      document.getElementById("printVoucherBtn").addEventListener("click", () => window.print());
+      document.getElementById("downloadCanvasBtn").addEventListener("click", () => {
+        html2canvas(document.getElementById("socialCanvas"), { backgroundColor: null, scale: 2 }).then((canvas) => {
+          const link = document.createElement("a");
+          link.download = "matematiks-canva.png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        });
+      });
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        state.calendarCursor = new Date(state.calendarCursor.getFullYear(), state.calendarCursor.getMonth() - 1, 1);
+        renderCalendar();
+      });
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        state.calendarCursor = new Date(state.calendarCursor.getFullYear(), state.calendarCursor.getMonth() + 1, 1);
+        renderCalendar();
+      });
+      document.getElementById("todayMonthBtn").addEventListener("click", () => {
+        state.calendarCursor = new Date();
+        renderCalendar();
+      });
+      document.getElementById("startScannerBtn").addEventListener("click", startScanner);
+      document.getElementById("stopScannerBtn").addEventListener("click", stopScanner);
+      document.getElementById("clearScanBtn").addEventListener("click", () => {
+        document.getElementById("scanCode").value = "";
+      });
+      document.getElementById("openLastVoucherBtn").addEventListener("click", () => {
+        if (state.lastVoucherTransactionId) renderVoucher(state.lastVoucherTransactionId);
+      });
+      document.getElementById("clearDataBtn").addEventListener("click", () => {
+        if (!confirm("Borrar todos los datos compartidos del sistema?")) return;
+        storage.write({ students: [], schedules: [], packTemplates: defaultPackTemplates(), lastVoucherTransactionId: null });
+        loadState();
+        refreshUI();
+      });
+
+      document.body.addEventListener("click", (event) => {
+        const profileButton = event.target.closest("[data-view-student]");
+        const deleteButton = event.target.closest("[data-delete-student]");
+        const voucherButton = event.target.closest("[data-open-voucher]");
+        const hidePackButton = event.target.closest("[data-hide-pack]");
+        const hideAttendanceButton = event.target.closest("[data-hide-attendance]");
+        const togglePackGroupButton = event.target.closest("[data-toggle-pack-group]");
+        const selectTemplateButton = event.target.closest("[data-select-template]");
+        const editTemplateButton = event.target.closest("[data-edit-template]");
+        const deleteTemplateButton = event.target.closest("[data-delete-template]");
+        const completeScheduleButton = event.target.closest("[data-complete-schedule]");
+        const deleteScheduleButton = event.target.closest("[data-delete-schedule]");
+        const closeButton = event.target.closest("[data-close-modal]");
+        const backdrop = event.target.classList.contains("fixed") ? event.target : null;
+
+        if (profileButton) renderProfile(profileButton.dataset.viewStudent);
+        if (deleteButton) deleteStudent(deleteButton.dataset.deleteStudent);
+        if (voucherButton) renderVoucher(voucherButton.dataset.openVoucher);
+        if (hidePackButton) hidePack(hidePackButton.dataset.hidePack);
+        if (hideAttendanceButton) hideAttendance(hideAttendanceButton.dataset.hideAttendance);
+        if (togglePackGroupButton) {
+          state.expandedPackGroup = Number(togglePackGroupButton.dataset.togglePackGroup);
+          renderPackTemplateGroups();
+          renderIcons();
+        }
+        if (selectTemplateButton) {
+          const template = state.packTemplates.find((item) => item.id === selectTemplateButton.dataset.selectTemplate);
+          document.getElementById("packTemplateSelect").value = selectTemplateButton.dataset.selectTemplate;
+          state.expandedPackGroup = Number(template?.classCount || state.expandedPackGroup);
+          applySelectedPackTemplate();
+          renderPackTemplateGroups();
+          renderIcons();
+        }
+        if (editTemplateButton) editPackTemplate(editTemplateButton.dataset.editTemplate);
+        if (deleteTemplateButton) deletePackTemplate(deleteTemplateButton.dataset.deleteTemplate);
+        if (completeScheduleButton) completeSchedule(completeScheduleButton.dataset.completeSchedule);
+        if (deleteScheduleButton) deleteSchedule(deleteScheduleButton.dataset.deleteSchedule);
+        if (closeButton) closeModal(closeButton.dataset.closeModal);
+        if (backdrop?.id === "profileModal" || backdrop?.id === "voucherModal") closeModal(backdrop.id);
+      });
+
+      document.body.addEventListener("change", (event) => {
+        const priceInput = event.target.closest("[data-template-price]");
+        if (!priceInput) return;
+        updatePackTemplatePrice(priceInput.dataset.templatePrice, Number(priceInput.value));
+      });
+    }
+
+    async function boot() {
+      await loadState();
+      document.getElementById("todayLabel").textContent = formatDate(new Date().toISOString());
+      document.getElementById("purchaseDate").value = todayISO();
+      document.getElementById("scheduleDate").value = todayISO();
+      setupEvents();
+      generateProCanvasContent();
+      refreshUI();
+      const initialView = location.hash?.replace("#", "");
+      setView(titles[initialView] ? initialView : "dashboard");
+      window.addEventListener("focus", () => syncFromCloud());
+      window.setInterval(() => syncFromCloud(), 15000);
+    }
+
+    boot();
+  </script>
+</body>
+</html>
