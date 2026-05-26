@@ -209,7 +209,7 @@ function serveLogin(res, error = "") {
           <input name="user" autocomplete="username" value="matematiks" />
         </label>
         <label style="margin-top:14px;">PIN
-          <input name="pin" type="password" inputmode="numeric" autocomplete="current-password" autofocus />
+          <input name="pin" type="password" autocomplete="current-password" autofocus />
         </label>
         <button type="submit">Abrir sistema</button>
       </form>

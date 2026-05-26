@@ -2692,33 +2692,56 @@
     async function buildVoucherImageFile() {
       const canvas = await html2canvas(document.getElementById("voucherCapture"), { backgroundColor: null, scale: 2 });
       const blob = await canvasToBlob(canvas);
+      if (!blob) throw new Error("No se pudo generar la imagen del voucher.");
       return {
         file: new File([blob], `voucher-${state.lastVoucherTransactionId || "matematiks"}.png`, { type: "image/png" }),
         dataUrl: canvas.toDataURL("image/png")
       };
     }
 
+    function downloadDataUrl(filename, dataUrl) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
     async function sendVoucherWhatsApp() {
+      const button = document.getElementById("sendVoucherWhatsAppBtn");
+      const originalText = button.innerHTML;
       const link = voucherWhatsAppLink();
       if (!link) {
         alert("Primero generá o abrí un voucher.");
         return;
       }
-      const { file, dataUrl } = await buildVoucherImageFile();
-      const shareData = {
-        title: "Voucher Matematiks Clases",
-        text: "Te envio el voucher de Matematiks Clases.",
-        files: [file]
-      };
-      if (navigator.canShare?.(shareData)) {
-        await navigator.share(shareData);
-        return;
+      try {
+        button.disabled = true;
+        button.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i> Preparando...`;
+        renderIcons();
+        const { file, dataUrl } = await buildVoucherImageFile();
+        const shareData = {
+          title: "Voucher Matematiks Clases",
+          text: "Te envio el voucher de Matematiks Clases.",
+          files: [file]
+        };
+        if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+          await navigator.share(shareData);
+          return;
+        }
+        downloadDataUrl(file.name, dataUrl);
+        window.open(link, "_blank", "noopener,noreferrer");
+        alert("Tu navegador no permite adjuntar la foto automaticamente. Descargue la imagen y abrimos WhatsApp para que la adjuntes.");
+      } catch (error) {
+        console.error(error);
+        window.open(link, "_blank", "noopener,noreferrer");
+        alert("No se pudo compartir la foto automaticamente. Abrimos WhatsApp con el mensaje del voucher.");
+      } finally {
+        button.disabled = false;
+        button.innerHTML = originalText;
+        renderIcons();
       }
-      const downloadLink = document.createElement("a");
-      downloadLink.download = file.name;
-      downloadLink.href = dataUrl;
-      downloadLink.click();
-      window.open(link, "_blank", "noopener,noreferrer");
     }
 
     function setupEvents() {
