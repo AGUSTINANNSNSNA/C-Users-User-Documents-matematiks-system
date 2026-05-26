@@ -181,7 +181,7 @@
     }
 
     .ticket {
-      width: 360px;
+      width: 680px;
       max-width: 100%;
       background:
         linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.98)),
@@ -192,9 +192,14 @@
       box-shadow: 0 28px 80px rgba(15, 23, 42, 0.22);
     }
 
+    .ticket-horizontal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      min-height: 330px;
+    }
+
     .ticket-cut {
-      border-top: 1px dashed rgba(36, 88, 211, 0.28);
-      border-bottom: 1px dashed rgba(36, 88, 211, 0.28);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
     }
 
     .ticket-hero {
@@ -211,9 +216,9 @@
     .ticket-hero::after {
       content: "M";
       position: absolute;
-      right: -10px;
-      bottom: -44px;
-      font-size: 150px;
+      right: -20px;
+      bottom: -54px;
+      font-size: 190px;
       line-height: 1;
       font-weight: 900;
       color: rgba(255,255,255,0.08);
@@ -228,6 +233,13 @@
     .ticket-micro {
       font-family: "Courier New", monospace;
       letter-spacing: 0.04em;
+    }
+
+    .ticket-qr-panel {
+      border-left: 1px dashed rgba(15, 23, 42, 0.18);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(36,88,211,0.10), transparent 34%),
+        #ffffff;
     }
 
     .pack-macro {
@@ -412,26 +424,36 @@
       }
 
       .ticket {
-        width: min(100%, 330px);
+        width: min(100%, 620px);
         border-radius: 18px;
       }
 
-      .ticket .ticket-hero {
-        padding: 1rem !important;
+      .ticket-horizontal {
+        grid-template-columns: minmax(0, 1fr) 132px;
+        min-height: 230px;
       }
 
-      .ticket .ticket-cut,
+      .ticket .ticket-hero,
       .ticket .ticket-body {
-        padding: 1rem !important;
+        padding: 0.85rem !important;
+      }
+
+      .ticket .ticket-cut {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .ticket-chip {
         border-radius: 14px !important;
-        padding: 0.7rem !important;
+        padding: 0.55rem !important;
       }
 
       .ticket h4 {
-        font-size: 1.55rem !important;
+        font-size: 1.25rem !important;
+      }
+
+      .ticket-qr-panel {
+        border-left: 1px dashed rgba(15, 23, 42, 0.18);
+        padding: 0.7rem !important;
       }
 
       .math-watermark {
@@ -2140,51 +2162,56 @@
         return;
       }
       target.innerHTML = `
-        <div class="ticket-hero p-5 text-white">
-          <div class="relative z-10 flex items-start justify-between gap-3">
-            <div>
-              <p class="ticket-micro text-[10px] font-black uppercase text-white/60">Matematiks Clases · Access Pass</p>
-              <h4 class="mt-2 text-3xl font-black leading-none">Voucher académico</h4>
-              <p class="mt-2 text-sm font-bold text-white/78">Control de asistencia y saldo de clases</p>
+        <div class="ticket-horizontal">
+          <div class="ticket-hero flex flex-col p-5 text-white">
+            <div class="relative z-10 flex items-start justify-between gap-3">
+              <div>
+                <p class="ticket-micro text-[10px] font-black uppercase text-white/60">Matematiks Clases · Access Pass</p>
+                <h4 class="mt-2 text-3xl font-black leading-none">Voucher académico</h4>
+                <p class="mt-2 text-sm font-bold text-white/78">Control de asistencia y saldo de clases</p>
+              </div>
+              <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-xl font-black ring-1 ring-white/20">M</div>
             </div>
-            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-xl font-black ring-1 ring-white/20">M</div>
-          </div>
-          <div class="relative z-10 mt-5 rounded-2xl bg-white/12 p-3 ring-1 ring-white/20">
-            <p class="ticket-micro text-[10px] font-black uppercase text-white/55">Plan contratado</p>
-            <p class="mt-1 text-xl font-black">${sanitize(pack.packLabel)}</p>
-          </div>
-        </div>
-        <div class="ticket-cut p-5 text-sm">
-          <div class="grid gap-2">
-            <div class="ticket-chip rounded-2xl p-3">
-              <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Alumno</span>
-              <strong class="mt-1 block text-lg text-slate-950">${sanitize(student.fullName)}</strong>
+
+            <div class="relative z-10 mt-4 grid gap-2">
+              <div class="rounded-2xl bg-white/12 p-3 ring-1 ring-white/20">
+                <p class="ticket-micro text-[10px] font-black uppercase text-white/55">Plan contratado</p>
+                <p class="mt-1 text-lg font-black">${sanitize(pack.packLabel)}</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-slate-950">
+                <div class="ticket-chip rounded-2xl p-3">
+                  <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Alumno</span>
+                  <strong class="mt-1 block truncate text-base">${sanitize(student.fullName)}</strong>
+                </div>
+                <div class="ticket-chip rounded-2xl p-3">
+                  <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Modalidad</span>
+                  <strong class="mt-1 block truncate text-base">${sanitize(pack.mode || "Individual")}</strong>
+                </div>
+              </div>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Clases</span><strong class="mt-1 block text-xl">${pack.classCount}</strong></div>
-              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Nivel</span><strong class="mt-1 block">${sanitize(pack.level || "General")}</strong></div>
-            </div>
-            <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Modalidad</span><strong class="mt-1 block">${sanitize(pack.mode || "Individual")}</strong></div>
-            <div class="grid grid-cols-2 gap-2">
+
+            <div class="ticket-cut relative z-10 mt-auto grid grid-cols-4 gap-2 pt-3 text-slate-950">
+              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Clases</span><strong class="mt-1 block text-lg">${pack.classCount}</strong></div>
+              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Nivel</span><strong class="mt-1 block truncate">${sanitize(pack.level || "General")}</strong></div>
               <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Monto</span><strong class="mt-1 block">${money.format(pack.amount)}</strong></div>
               <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Fecha</span><strong class="mt-1 block">${formatDate(pack.purchaseDate)}</strong></div>
             </div>
-            <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">ID transacción</span><strong class="ticket-micro mt-1 block break-all text-[11px]">${sanitize(pack.id)}</strong></div>
           </div>
-        </div>
-        <div class="ticket-body p-5 text-center">
-          <div class="mx-auto rounded-[28px] bg-white p-3 shadow-soft ring-1 ring-blue-100">
-            <div id="${targetId}Qr" class="mx-auto grid min-h-[148px] w-[148px] place-items-center rounded-2xl border border-line bg-white p-2"></div>
+
+          <div class="ticket-qr-panel ticket-body flex flex-col items-center justify-center p-5 text-center">
+            <div class="rounded-[24px] bg-white p-3 shadow-soft ring-1 ring-blue-100">
+              <div id="${targetId}Qr" class="mx-auto grid min-h-[136px] w-[136px] place-items-center rounded-2xl border border-line bg-white p-2"></div>
+            </div>
+            <p class="ticket-micro mt-3 text-[10px] font-black uppercase text-slate-400">QR asistencia</p>
+            <p class="ticket-micro mt-2 break-all text-[9px] font-bold text-slate-500">${sanitize(pack.id)}</p>
+            <p class="mt-3 rounded-2xl bg-slate-900 px-3 py-2 text-[11px] font-black text-white">Presentar al iniciar</p>
           </div>
-          <p class="ticket-micro mt-4 text-[10px] font-black uppercase text-slate-400">QR verificable de asistencia</p>
-          <p class="ticket-micro mt-2 break-all text-[10px] font-bold text-slate-500">${sanitize(pack.voucherCode)}</p>
-          <p class="mt-4 rounded-2xl bg-slate-900 px-3 py-2 text-xs font-black text-white">Presentar al iniciar la clase</p>
         </div>
       `;
       new QRCode(document.getElementById(`${targetId}Qr`), {
         text: pack.voucherCode,
-        width: 128,
-        height: 128,
+        width: 116,
+        height: 116,
         colorDark: "#10225f",
         colorLight: "#ffffff"
       });
