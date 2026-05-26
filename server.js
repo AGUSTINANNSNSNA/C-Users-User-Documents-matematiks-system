@@ -9,6 +9,7 @@ const DATA_FILE = path.join(DATA_DIR, "data.json");
 const AUTH_USER = process.env.MATEMATIKS_USER || "matematiks";
 const AUTH_PIN = process.env.MATEMATIKS_PIN || "matematiks2026";
 const AUTH_DISABLED = process.env.DISABLE_AUTH === "true";
+const SESSION_TOKEN = process.env.MATEMATIKS_SESSION_TOKEN || Buffer.from(`${AUTH_USER}:${AUTH_PIN}`).toString("base64url");
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -59,8 +60,169 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
+function readCookies(req) {
+  return Object.fromEntries((req.headers.cookie || "").split(";").filter(Boolean).map((item) => {
+    const [key, ...value] = item.trim().split("=");
+    return [key, decodeURIComponent(value.join("="))];
+  }));
+}
+
+function serveLogin(res, error = "") {
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+  res.end(`<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ingresar | Matematiks Clases</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: Manrope, system-ui, sans-serif;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(96,165,250,.38), transparent 26%),
+        radial-gradient(circle at 82% 22%, rgba(45,212,191,.28), transparent 28%),
+        radial-gradient(circle at 50% 92%, rgba(249,115,91,.24), transparent 30%),
+        linear-gradient(135deg, #020617, #0f172a 52%, #10225f);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(circle, black, transparent 78%);
+    }
+    .formula {
+      position: fixed;
+      color: rgba(255,255,255,.08);
+      font-size: clamp(3rem, 9vw, 9rem);
+      font-weight: 900;
+      user-select: none;
+      pointer-events: none;
+    }
+    .f1 { left: 5vw; top: 9vh; transform: rotate(-10deg); }
+    .f2 { right: 3vw; top: 15vh; transform: rotate(8deg); }
+    .f3 { left: 10vw; bottom: 8vh; transform: rotate(6deg); }
+    .f4 { right: 13vw; bottom: 10vh; transform: rotate(-8deg); }
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: min(92vw, 980px);
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .brand, .card {
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(15,23,42,.58);
+      box-shadow: 0 30px 100px rgba(0,0,0,.38);
+      backdrop-filter: blur(22px);
+      border-radius: 32px;
+    }
+    .brand { padding: 42px; min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .logo { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 22px; background: #fff; color: #0f172a; font-size: 30px; font-weight: 900; }
+    h1 { margin: 28px 0 0; font-size: clamp(2.4rem, 6vw, 5.4rem); line-height: .9; letter-spacing: -.08em; }
+    .brand p { max-width: 560px; color: rgba(255,255,255,.72); font-size: 1.05rem; line-height: 1.8; font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.08); padding: 10px 13px; border-radius: 999px; font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; }
+    .card { padding: 30px; align-self: center; }
+    .eyebrow { margin: 0; color: #67e8f9; font-size: .75rem; font-weight: 900; text-transform: uppercase; letter-spacing: .18em; }
+    h2 { margin: 10px 0 8px; font-size: 2rem; line-height: 1; }
+    .hint { margin: 0 0 24px; color: rgba(255,255,255,.62); font-size: .95rem; line-height: 1.6; font-weight: 700; }
+    label { display: grid; gap: 9px; color: rgba(255,255,255,.72); font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; }
+    input {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.09);
+      color: white;
+      border-radius: 18px;
+      padding: 16px 17px;
+      font-size: 1rem;
+      font-weight: 900;
+      outline: none;
+    }
+    input:focus { border-color: #67e8f9; box-shadow: 0 0 0 5px rgba(103,232,249,.14); }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 18px;
+      padding: 16px;
+      color: #07111f;
+      background: linear-gradient(135deg, #ffffff, #67e8f9 52%, #5eead4);
+      font-size: .95rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 18px 44px rgba(45,212,191,.22);
+    }
+    .error { margin: 0 0 14px; border: 1px solid rgba(248,113,113,.3); background: rgba(127,29,29,.34); color: #fecaca; padding: 12px; border-radius: 16px; font-weight: 900; font-size: .85rem; }
+    .mini { margin-top: 18px; color: rgba(255,255,255,.45); font-size: .76rem; line-height: 1.6; font-weight: 800; }
+    @media (max-width: 860px) {
+      body { overflow: auto; padding: 18px; }
+      .shell { grid-template-columns: 1fr; }
+      .brand { min-height: 300px; padding: 28px; }
+      .card { padding: 24px; }
+      h1 { font-size: 3.1rem; }
+      .formula { opacity: .55; }
+    }
+  </style>
+</head>
+<body>
+  <div class="formula f1">∑</div>
+  <div class="formula f2">π</div>
+  <div class="formula f3">√x</div>
+  <div class="formula f4">f′(x)</div>
+  <main class="shell">
+    <section class="brand">
+      <div>
+        <div class="logo">M</div>
+        <h1>Matematiks<br/>Clases</h1>
+        <p>Sistema privado para gestionar alumnos, packs, asistencia, vouchers QR y agenda académica.</p>
+      </div>
+      <div class="chips">
+        <span class="chip">QR Pass</span>
+        <span class="chip">Agenda</span>
+        <span class="chip">Finanzas</span>
+        <span class="chip">Alumnos</span>
+      </div>
+    </section>
+    <section class="card">
+      <p class="eyebrow">Acceso privado</p>
+      <h2>Ingresar al panel</h2>
+      <p class="hint">Escribí el usuario y PIN para abrir el sistema de Matematiks.</p>
+      ${error ? `<p class="error">${error}</p>` : ""}
+      <form method="POST" action="/login">
+        <label>Usuario
+          <input name="user" autocomplete="username" value="matematiks" />
+        </label>
+        <label style="margin-top:14px;">PIN
+          <input name="pin" type="password" inputmode="numeric" autocomplete="current-password" autofocus />
+        </label>
+        <button type="submit">Abrir sistema</button>
+      </form>
+      <p class="mini">Acceso protegido. Si olvidás el PIN, se cambia desde la configuración del servidor.</p>
+    </section>
+  </main>
+</body>
+</html>`);
+}
+
 function isAuthorized(req) {
   if (AUTH_DISABLED) return true;
+  if (readCookies(req).matematiks_session === SESSION_TOKEN) return true;
   const header = req.headers.authorization || "";
   if (!header.startsWith("Basic ")) return false;
   const [user, pin] = Buffer.from(header.slice(6), "base64").toString("utf8").split(":");
@@ -69,11 +231,7 @@ function isAuthorized(req) {
 
 function requireAuth(req, res) {
   if (isAuthorized(req)) return true;
-  res.writeHead(401, {
-    "WWW-Authenticate": 'Basic realm="Matematiks Clases"',
-    "Content-Type": "text/plain; charset=utf-8"
-  });
-  res.end("Acceso protegido");
+  serveLogin(res);
   return false;
 }
 
@@ -131,6 +289,38 @@ const server = http.createServer((req, res) => {
 
   if (req.url === "/health") {
     sendJson(res, 200, { ok: true });
+    return;
+  }
+
+  if (req.url === "/login" && req.method === "GET") {
+    serveLogin(res);
+    return;
+  }
+
+  if (req.url === "/login" && req.method === "POST") {
+    readBody(req, (body) => {
+      const params = new URLSearchParams(body);
+      const user = params.get("user") || "";
+      const pin = params.get("pin") || "";
+      if (user === AUTH_USER && pin === AUTH_PIN) {
+        res.writeHead(302, {
+          "Set-Cookie": `matematiks_session=${encodeURIComponent(SESSION_TOKEN)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`,
+          "Location": "/"
+        });
+        res.end();
+        return;
+      }
+      serveLogin(res, "Usuario o PIN incorrecto.");
+    });
+    return;
+  }
+
+  if (req.url === "/logout") {
+    res.writeHead(302, {
+      "Set-Cookie": "matematiks_session=; Path=/; Max-Age=0",
+      "Location": "/login"
+    });
+    res.end();
     return;
   }
 
