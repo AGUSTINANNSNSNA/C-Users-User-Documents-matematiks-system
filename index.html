@@ -256,6 +256,24 @@
       border: 1px solid rgba(15, 23, 42, 0.10);
       background: rgba(255,255,255,0.92);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .ticket-chip strong {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.08;
+    }
+
+    .ticket-main-chip {
+      min-height: 68px;
+    }
+
+    .ticket-meta-chip {
+      min-height: 64px;
     }
 
     .ticket-micro {
@@ -1294,8 +1312,22 @@
       return localDate.toISOString().split("T")[0];
     }
 
+    function parseAppDate(dateString) {
+      if (dateString instanceof Date) return dateString;
+      const value = String(dateString || "");
+      const dateOnly = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (dateOnly) {
+        return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 12, 0, 0);
+      }
+      return new Date(value);
+    }
+
+    function dateValue(dateString) {
+      return parseAppDate(dateString).getTime();
+    }
+
     function formatDate(dateString, withTime = false) {
-      return new Intl.DateTimeFormat("es-AR", withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }).format(new Date(dateString));
+      return new Intl.DateTimeFormat("es-AR", withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }).format(parseAppDate(dateString));
     }
 
     function sanitize(value) {
@@ -1596,7 +1628,7 @@
     }
 
     function currentPack(student) {
-      return [...student.packs].sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate))[0] || null;
+      return [...student.packs].sort((a, b) => dateValue(b.purchaseDate) - dateValue(a.purchaseDate))[0] || null;
     }
 
     function studentAdjustments(student) {
@@ -2193,7 +2225,7 @@
     }
 
     function renderPacksHistory() {
-      const packs = visiblePacks().sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate));
+      const packs = visiblePacks().sort((a, b) => dateValue(b.purchaseDate) - dateValue(a.purchaseDate));
       document.getElementById("packsHistory").innerHTML = packs.length ? packs.map((pack) => `
         <div class="grid gap-3 rounded-lg border border-line bg-slate-50 p-4 md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:items-center">
           <div class="min-w-0">
@@ -2234,11 +2266,11 @@
                 <p class="ticket-plan-title mt-1 text-base font-black">${sanitize(pack.packLabel)}</p>
               </div>
               <div class="grid grid-cols-2 gap-2 text-slate-950">
-                <div class="ticket-chip rounded-2xl p-3">
+                <div class="ticket-chip ticket-main-chip rounded-2xl p-3">
                   <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Alumno</span>
                   <strong class="mt-1 block truncate text-sm">${sanitize(student.fullName)}</strong>
                 </div>
-                <div class="ticket-chip rounded-2xl p-3">
+                <div class="ticket-chip ticket-main-chip rounded-2xl p-3">
                   <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Modalidad</span>
                   <strong class="mt-1 block truncate text-sm">${sanitize(pack.mode || "Individual")}</strong>
                 </div>
@@ -2246,10 +2278,10 @@
             </div>
 
             <div class="ticket-cut relative z-10 mt-auto grid grid-cols-4 gap-2 pt-3 text-slate-950">
-              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Clases</span><strong class="mt-1 block text-lg">${pack.classCount}</strong></div>
-              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Nivel</span><strong class="mt-1 block truncate">${sanitize(pack.level || "General")}</strong></div>
-              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Monto</span><strong class="mt-1 block">${money.format(pack.amount)}</strong></div>
-              <div class="ticket-chip rounded-2xl p-3"><span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Fecha</span><strong class="mt-1 block">${formatDate(pack.purchaseDate)}</strong></div>
+              <div class="ticket-chip ticket-meta-chip rounded-2xl p-3"><span class="ticket-micro block text-[9px] font-black uppercase text-slate-400">Clases</span><strong class="mt-1 block text-base">${pack.classCount}</strong></div>
+              <div class="ticket-chip ticket-meta-chip rounded-2xl p-3"><span class="ticket-micro block text-[9px] font-black uppercase text-slate-400">Nivel</span><strong class="mt-1 block text-sm">${sanitize(pack.level || "General")}</strong></div>
+              <div class="ticket-chip ticket-meta-chip rounded-2xl p-3"><span class="ticket-micro block text-[9px] font-black uppercase text-slate-400">Monto</span><strong class="mt-1 block text-sm">${money.format(pack.amount)}</strong></div>
+              <div class="ticket-chip ticket-meta-chip rounded-2xl p-3"><span class="ticket-micro block text-[9px] font-black uppercase text-slate-400">Fecha</span><strong class="mt-1 block text-sm">${formatDate(pack.purchaseDate)}</strong></div>
             </div>
           </div>
 
