@@ -5,3 +5,6 @@ tunnel-error.log
 data.json
 .env
 .DS_Store
+
+.vercel
+.env*.local

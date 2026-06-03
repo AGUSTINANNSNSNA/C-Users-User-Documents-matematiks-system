@@ -6,10 +6,13 @@ const PORT = Number(process.env.PORT || 5173);
 const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || ROOT;
 const DATA_FILE = path.join(DATA_DIR, "data.json");
+const BLOB_PATHNAME = process.env.MATEMATIKS_BLOB_PATHNAME || "matematiks/data.json";
+const BLOB_STORE_ID = process.env.MATEMATIKS_BLOB_STORE_ID || process.env.BLOB_STORE_ID;
 const AUTH_USER = process.env.MATEMATIKS_USER || "matematiks";
 const AUTH_PIN = process.env.MATEMATIKS_PIN || "matematiks2026";
 const AUTH_DISABLED = process.env.DISABLE_AUTH === "true";
 const SESSION_TOKEN = process.env.MATEMATIKS_SESSION_TOKEN || Buffer.from(`${AUTH_USER}:${AUTH_PIN}`).toString("base64url");
+const USE_BLOB_STORAGE = Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.VERCEL_OIDC_TOKEN || BLOB_STORE_ID);
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -37,6 +40,38 @@ function readData() {
   }
 }
 
+async function streamToText(stream) {
+  const reader = stream.getReader();
+  const chunks = [];
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+async function readBlobData() {
+  try {
+    const { get } = await import("@vercel/blob");
+    const result = await get(BLOB_PATHNAME, {
+      access: "private",
+      storeId: BLOB_STORE_ID,
+      oidcToken: process.env.VERCEL_OIDC_TOKEN
+    });
+    if (result?.statusCode === 200 && result.stream) {
+      return { ...defaultData(), ...JSON.parse(await streamToText(result.stream)) };
+    }
+  } catch (error) {
+    console.error("No se pudo leer Vercel Blob", error);
+  }
+  return readData();
+}
+
+async function readDataStore() {
+  return USE_BLOB_STORAGE ? readBlobData() : readData();
+}
+
 function writeData(data) {
   const cleanData = {
     students: Array.isArray(data.students) ? data.students : [],
@@ -47,6 +82,31 @@ function writeData(data) {
   };
   fs.writeFileSync(DATA_FILE, JSON.stringify(cleanData, null, 2));
   return cleanData;
+}
+
+async function writeDataStore(data) {
+  const cleanData = {
+    students: Array.isArray(data.students) ? data.students : [],
+    schedules: Array.isArray(data.schedules) ? data.schedules : [],
+    packTemplates: Array.isArray(data.packTemplates) ? data.packTemplates : [],
+    lastVoucherTransactionId: data.lastVoucherTransactionId || null,
+    updatedAt: new Date().toISOString()
+  };
+  if (!USE_BLOB_STORAGE) return writeData(cleanData);
+  try {
+    const { put } = await import("@vercel/blob");
+    await put(BLOB_PATHNAME, JSON.stringify(cleanData, null, 2), {
+      access: "private",
+      allowOverwrite: true,
+      contentType: "application/json",
+      storeId: BLOB_STORE_ID,
+      oidcToken: process.env.VERCEL_OIDC_TOKEN
+    });
+    return cleanData;
+  } catch (error) {
+    console.error("No se pudo escribir Vercel Blob", error);
+    throw error;
+  }
 }
 
 function sendJson(res, status, payload) {
@@ -268,36 +328,44 @@ function serveFile(res, filePath) {
   });
 }
 
-function serveIndex(res) {
+async function serveIndex(res) {
   fs.readFile(path.join(ROOT, "index.html"), "utf8", (error, html) => {
     if (error) {
       res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("No se pudo cargar index.html");
       return;
     }
-    const injected = `<script>window.__MATEMATIKS_SHARED_STATE__ = ${JSON.stringify(readData())};</script>\n`;
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-    res.end(html.replace("<script>\n    const STORAGE_KEY", `${injected}<script>\n    const STORAGE_KEY`));
+    readDataStore().then((data) => {
+      const injected = `<script>window.__MATEMATIKS_SHARED_STATE__ = ${JSON.stringify(data)};</script>\n`;
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(html.replace("<script>\n    const STORAGE_KEY", `${injected}<script>\n    const STORAGE_KEY`));
+    }).catch((dataError) => {
+      console.error(dataError);
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("No se pudo cargar la base de datos");
+    });
   });
 }
 
-const server = http.createServer((req, res) => {
+async function handler(req, res) {
+  const requestPath = decodeURIComponent((req.url || "/").split("?")[0] || "/");
+
   if (req.method === "OPTIONS") {
     sendJson(res, 200, { ok: true });
     return;
   }
 
-  if (req.url === "/health") {
+  if (requestPath === "/health") {
     sendJson(res, 200, { ok: true });
     return;
   }
 
-  if (req.url === "/login" && req.method === "GET") {
+  if (requestPath === "/login" && req.method === "GET") {
     serveLogin(res);
     return;
   }
 
-  if (req.url === "/login" && req.method === "POST") {
+  if (requestPath === "/login" && req.method === "POST") {
     readBody(req, (body) => {
       const params = new URLSearchParams(body);
       const user = params.get("user") || "";
@@ -315,7 +383,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.url === "/logout") {
+  if (requestPath === "/logout") {
     res.writeHead(302, {
       "Set-Cookie": "matematiks_session=; Path=/; Max-Age=0",
       "Location": "/login"
@@ -326,13 +394,13 @@ const server = http.createServer((req, res) => {
 
   if (!requireAuth(req, res)) return;
 
-  if (req.url === "/api/state" && req.method === "GET") {
-    sendJson(res, 200, readData());
+  if (requestPath === "/api/state" && req.method === "GET") {
+    sendJson(res, 200, await readDataStore());
     return;
   }
 
-  if (req.url.startsWith("/api/state.js") && req.method === "GET") {
-    const body = `window.__matematiksReceiveState && window.__matematiksReceiveState(${JSON.stringify(readData())});`;
+  if (requestPath === "/api/state.js" && req.method === "GET") {
+    const body = `window.__matematiksReceiveState && window.__matematiksReceiveState(${JSON.stringify(await readDataStore())});`;
     res.writeHead(200, {
       "Content-Type": "text/javascript; charset=utf-8",
       "Cache-Control": "no-store",
@@ -342,10 +410,10 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.url === "/api/state" && req.method === "POST") {
-    readBody(req, (body) => {
+  if (requestPath === "/api/state" && req.method === "POST") {
+    readBody(req, async (body) => {
       try {
-        sendJson(res, 200, writeData(JSON.parse(body || "{}")));
+        sendJson(res, 200, await writeDataStore(JSON.parse(body || "{}")));
       } catch (error) {
         sendJson(res, 400, { ok: false, error: "JSON invalido" });
       }
@@ -353,11 +421,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.url === "/api/state-form" && req.method === "POST") {
-    readBody(req, (body) => {
+  if (requestPath === "/api/state-form" && req.method === "POST") {
+    readBody(req, async (body) => {
       try {
         const params = new URLSearchParams(body);
-        writeData(JSON.parse(params.get("payload") || "{}"));
+        await writeDataStore(JSON.parse(params.get("payload") || "{}"));
         res.writeHead(204, { "Access-Control-Allow-Origin": "*" });
         res.end();
       } catch (error) {
@@ -368,7 +436,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const safePath = decodeURIComponent(req.url.split("?")[0] || "/");
+  const safePath = requestPath;
   const filePath = safePath === "/" ? path.join(ROOT, "index.html") : path.join(ROOT, safePath);
   if (!filePath.startsWith(ROOT)) {
     res.writeHead(403);
@@ -376,12 +444,17 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (path.basename(filePath) === "index.html") {
-    serveIndex(res);
+    await serveIndex(res);
     return;
   }
   serveFile(res, filePath);
-});
+}
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Matematiks Clases corriendo en http://127.0.0.1:${PORT}`);
-});
+if (process.env.VERCEL) {
+  module.exports = handler;
+} else {
+  const server = http.createServer(handler);
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`Matematiks Clases corriendo en http://127.0.0.1:${PORT}`);
+  });
+}
