@@ -6,7 +6,7 @@
   <title>Matematiks Clases | Sistema</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -17,1221 +17,2150 @@
       theme: {
         extend: {
           colors: {
-            ink: "#111827",
+            ink: "#0E1116",
             panel: "#ffffff",
-            line: "#e5e7eb",
-            brand: "#2458d3",
-            tealx: "#0f9f8e",
-            coral: "#f9735b",
-            amberx: "#f5a524"
+            line: "#E3E3DE",
+            brand: "#255CE6",
+            tealx: "#0F7A4A",
+            coral: "#B4322A",
+            amberx: "#9A6400"
           },
           boxShadow: {
-            soft: "0 12px 30px rgba(15, 23, 42, 0.08)",
-            pop: "0 20px 50px rgba(15, 23, 42, 0.16)"
+            soft: "0 1px 2px rgba(8, 10, 13, 0.06)",
+            pop: "0 18px 48px rgba(8, 10, 13, 0.18)"
           },
           fontFamily: {
-            sans: ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"]
+            sans: ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "monospace"]
           }
         }
       }
     };
   </script>
   <style>
+    /* ============================================================
+       MATEMATIKS - SISTEMA VISUAL
+       Tokens -> Primitivas -> Componentes -> Vistas -> Responsive
+       ============================================================ */
+
     :root {
       color-scheme: light;
+
+      /* --- Color --- */
+      --black: #080A0D;
+      --black-soft: #12161C;
+      --ink: #0E1116;
+      --ink-2: #363C45;
+      --muted: #6C727B;
+      --faint: #9BA1A9;
+
+      --bg: #F5F5F2;
+      --surface: #FFFFFF;
+      --surface-2: #FAFAF8;
+      --surface-3: #F0F0EC;
+
+      --line: #E3E3DE;
+      --line-soft: #EDEDE8;
+      --line-strong: #CDCDC6;
+
+      --blue: #255CE6;
+      --blue-ink: #1A46B8;
+      --blue-wash: #EEF3FE;
+
+      --green: #0F7A4A;
+      --green-wash: #EDF7F1;
+      --red: #B4322A;
+      --red-wash: #FCF0EF;
+      --amber: #9A6400;
+      --amber-wash: #FBF5E9;
+
+      /* --- Espaciado --- */
+      --s-1: 4px;
+      --s-2: 8px;
+      --s-3: 12px;
+      --s-4: 16px;
+      --s-5: 20px;
+      --s-6: 24px;
+      --s-8: 32px;
+
+      /* --- Radios (minimos, por sistema) --- */
+      --r-0: 0px;
+      --r-xs: 2px;
+      --r-sm: 4px;
+      --r-md: 6px;
+
+      /* --- Tipografia --- */
+      --fs-micro: 0.625rem;
+      --fs-xs: 0.6875rem;
+      --fs-sm: 0.8125rem;
+      --fs-base: 0.875rem;
+      --fs-md: 1rem;
+      --fs-lg: 1.25rem;
+      --fs-xl: 1.75rem;
+
+      --track-label: 0.14em;
+
+      /* --- Movimiento --- */
+      --t-fast: 120ms cubic-bezier(0.2, 0, 0.2, 1);
+      --t-base: 160ms cubic-bezier(0.2, 0, 0.2, 1);
+
+      --sidebar-w: 236px;
     }
 
-    * {
-      letter-spacing: 0;
-    }
+    * { box-sizing: border-box; letter-spacing: 0; }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       min-height: 100vh;
+      margin: 0;
       overflow-x: hidden;
-      background:
-        linear-gradient(90deg, rgba(36, 88, 211, 0.035) 1px, transparent 1px),
-        linear-gradient(0deg, rgba(15, 159, 142, 0.035) 1px, transparent 1px),
-        #f6f7fb;
-      background-size: 28px 28px;
-      color: #111827;
+      color: var(--ink);
       font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+      font-size: var(--fs-base);
+      /* Reticula cartesiana de marca: textura, no protagonista (~4%) */
+      background:
+        linear-gradient(90deg, rgba(8, 10, 13, 0.04) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(8, 10, 13, 0.04) 1px, transparent 1px),
+        var(--bg);
+      background-size: 32px 32px;
+      -webkit-font-smoothing: antialiased;
     }
+
+    ::selection { background: var(--blue); color: #fff; }
+
+    /* ============================================================
+       PRIMITIVAS TIPOGRAFICAS
+       ============================================================ */
+
+    .eyebrow {
+      display: block;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-micro);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--track-label);
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .eyebrow-accent { color: var(--blue); }
+
+    .mono {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .title-page {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .title-section {
+      font-size: var(--fs-md);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .kpi {
+      font-size: var(--fs-xl);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .kpi-hero {
+      font-size: clamp(2.25rem, 4.4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .kpi-sm {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+
+    .text-muted { color: var(--muted); }
+    .text-faint { color: var(--faint); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Indices 01 / 02 / 03 - identidad matematica discreta */
+    .index-num {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-xs);
+      font-weight: 500;
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
 
     .app-shell {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: 264px minmax(0, 1fr);
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
       max-width: 100vw;
     }
 
-    main {
-      min-width: 0;
-      overflow-x: hidden;
+    main { min-width: 0; overflow-x: hidden; }
+
+    .workspace { padding: var(--s-5); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Un item de grilla no debe ensanchar su columna por su contenido
+       (tickets, canvas y tablas tienen anchos intrinsecos grandes). */
+    .view .grid > * { min-width: 0; }
+
+    /* La vista previa del voucher se adapta a su panel; el ancho fijo
+       queda solo para #voucherCapture, que es lo que se exporta. */
+    #voucherPreviewSlot { width: 100%; max-width: 720px; }
+
+    /* ============================================================
+       SUPERFICIE (reemplaza a .card)
+       Sin sombra, sin radio grande: borde fino + fondo plano.
+       ============================================================ */
+
+    .surface {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
     }
 
-    .sidebar {
-      background: #111827;
-      color: white;
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    .surface-flat {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
     }
 
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    .nav-item {
-      border: 1px solid transparent;
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    .nav-item.active,
-    .nav-item:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.10);
-      color: #ffffff;
-    }
-
-    .mobile-nav-item.active {
-      color: #2458d3;
-      background: #eef3ff;
-    }
-
+    /* .card se mantiene por compatibilidad, redefinida al nuevo lenguaje */
     .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
+      box-shadow: none;
     }
 
-    .stat-card {
-      position: relative;
-      overflow: hidden;
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
+      padding: var(--s-4) var(--s-5);
+      border-bottom: 1px solid var(--line);
+      min-height: 56px;
     }
 
-    .stat-card::after {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto auto;
-      width: 86px;
-      height: 86px;
-      background: linear-gradient(135deg, rgba(36, 88, 211, 0.12), rgba(15, 159, 142, 0.10));
-      clip-path: polygon(100% 0, 100% 100%, 0 0);
-      pointer-events: none;
+    .panel-body { padding: var(--s-5); }
+
+    .divider { height: 1px; background: var(--line); border: 0; margin: 0; }
+
+    /* ============================================================
+       FILAS / TABLAS
+       ============================================================ */
+
+    .row-head {
+      display: grid;
+      align-items: center;
+      gap: var(--s-4);
+      padding: var(--s-2) var(--s-5);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
     }
+
+    .row-head > span {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-micro);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--track-label);
+      color: var(--muted);
+    }
+
+    .row {
+      display: grid;
+      align-items: center;
+      gap: var(--s-4);
+      padding: var(--s-3) var(--s-5);
+      border-bottom: 1px solid var(--line-soft);
+      transition: background var(--t-fast);
+    }
+
+    .row:last-child { border-bottom: 0; }
+    .row:hover { background: var(--surface-2); }
+
+    /* Fila de dato clave: label izquierda / valor derecha */
+    .data-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-4);
+      padding: var(--s-3) var(--s-5);
+      border-bottom: 1px solid var(--line-soft);
+      transition: background var(--t-fast);
+    }
+
+    .data-row:last-child { border-bottom: 0; }
+    .data-row:hover { background: var(--surface-2); }
+
+    .empty-state {
+      padding: var(--s-6) var(--s-5);
+      color: var(--muted);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+    }
+
+    /* Tabla de alumnos: densa en desktop, apilada en pantallas chicas */
+    .row-students {
+      grid-template-columns: 28px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) 56px 132px;
+    }
+
+    @media (max-width: 1023px) {
+      .row-students { display: block; }
+      .row-students > * { margin-top: var(--s-2); }
+      .row-students > *:first-child { display: none; }
+      .row-students > *:nth-child(2) { margin-top: 0; }
+    }
+
+    /* Ranking financiero: tabla en desktop, ficha compacta en mobile */
+    .row-rank {
+      grid-template-columns: 28px minmax(0, 1fr) 52px 92px 104px;
+    }
+
+    @media (max-width: 1023px) {
+      .row-rank { grid-template-columns: 28px minmax(0, 1fr) auto; gap: var(--s-2); }
+      .row-rank > *:nth-child(3) { display: none; }
+      .row-rank > *:nth-child(4) { grid-column: 2; grid-row: 2; }
+      .row-rank > *:nth-child(5) { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+    }
+
+    /* Historial de vouchers: una operación = una fila */
+    .row-packs {
+      gap: var(--s-2);
+      grid-template-columns: minmax(0, 1fr) 68px 88px 62px;
+    }
+
+    @media (max-width: 1023px) {
+      .row-packs { grid-template-columns: minmax(0, 1fr) auto; }
+      .row-packs > *:nth-child(2) { grid-column: 1; }
+      .row-packs > *:nth-child(3) { text-align: left; grid-column: 1; }
+      .row-packs > *:last-child { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+    }
+
+    /* ============================================================
+       BOTONES - rectangulares, variantes acotadas
+       ============================================================ */
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      border-radius: 8px;
-      min-height: 42px;
-      padding: 0.65rem 0.95rem;
-      font-size: 0.875rem;
-      font-weight: 800;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      gap: 0.4rem;
+      border: 1px solid transparent;
+      border-radius: var(--r-xs);
+      min-height: 34px;
+      padding: 0 0.7rem;
+      font-family: inherit;
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      line-height: 1;
       white-space: nowrap;
+      cursor: pointer;
+      transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
     }
 
-    .btn:hover {
-      transform: translateY(-1px);
-    }
+    .btn i, .btn svg { flex: none; }
 
-    .btn-primary {
-      background: #2458d3;
-      color: white;
-    }
-
+    /* Primario: negro */
+    .btn-primary,
     .btn-dark {
-      background: #111827;
-      color: white;
+      background: var(--black);
+      color: #fff;
+      border-color: var(--black);
     }
 
-    .btn-muted {
-      background: #f3f4f6;
-      color: #374151;
+    .btn-primary:hover,
+    .btn-dark:hover { background: #1B2027; border-color: #1B2027; }
+
+    /* Acento: azul (accion del sistema) */
+    .btn-accent {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
     }
+
+    .btn-accent:hover { background: var(--blue-ink); border-color: var(--blue-ink); }
+
+    /* Secundario: transparente + borde fino */
+    .btn-ghost,
+    .btn-muted {
+      background: transparent;
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+
+    .btn-ghost:hover,
+    .btn-muted:hover { background: var(--surface-3); color: var(--ink); }
 
     .btn-teal {
-      background: #0f9f8e;
-      color: white;
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
     }
+
+    .btn-teal:hover { background: #0B5F39; border-color: #0B5F39; }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--red);
+      border-color: rgba(180, 50, 42, 0.32);
+    }
+
+    .btn-danger:hover { background: var(--red-wash); border-color: var(--red); }
+
+    .btn-icon { padding: 0; width: 34px; min-height: 34px; }
+
+    .btn-sm { min-height: 28px; font-size: var(--fs-xs); padding: 0 0.5rem; }
+    .btn-sm.btn-icon { width: 28px; padding: 0; }
+
+    .btn-block { width: 100%; }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Link de accion discreto dentro de filas */
+    .link-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--blue);
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--t-fast);
+      cursor: pointer;
+    }
+
+    .link-action:hover { border-color: var(--blue); }
+
+    /* ============================================================
+       FORMULARIOS
+       ============================================================ */
 
     .field {
       width: 100%;
-      border-radius: 8px;
-      border: 1px solid #d1d5db;
-      background: white;
-      padding: 0.78rem 0.9rem;
-      font-size: 0.92rem;
+      height: 36px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-xs);
+      background: var(--surface);
+      padding: 0 0.6rem;
+      font-family: inherit;
+      font-size: var(--fs-base);
+      font-weight: 500;
+      color: var(--ink);
       outline: none;
+      transition: border-color var(--t-fast), box-shadow var(--t-fast);
     }
+
+    textarea.field { height: auto; padding: 0.5rem 0.6rem; line-height: 1.5; resize: vertical; }
+
+    .field::placeholder { color: var(--faint); font-weight: 500; }
 
     .field:focus {
-      border-color: #2458d3;
-      box-shadow: 0 0 0 4px rgba(36, 88, 211, 0.12);
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 1px var(--blue);
     }
 
-    .ticket {
-      width: 720px;
-      max-width: 100%;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.98)),
-        #ffffff;
-      border: 1px solid rgba(15, 23, 42, 0.14);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: 0 28px 80px rgba(15, 23, 42, 0.22);
+    .field:read-only { background: var(--surface-3); color: var(--ink-2); }
+
+    select.field {
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 1.75rem;
     }
 
-    .voucher-export-stage {
-      position: fixed;
-      left: -10000px;
-      top: 0;
-      width: 760px;
-      pointer-events: none;
-      z-index: 0;
-    }
+    .form-grid { display: grid; gap: var(--s-3); }
 
-    #voucherCapture {
-      width: 720px !important;
-      max-width: none !important;
-    }
-
-    #voucherCapture .ticket-horizontal {
-      grid-template-columns: minmax(0, 1fr) 196px !important;
-      min-height: 292px !important;
-    }
-
-    #voucherCapture .ticket-cut {
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    }
-
-    #voucherCapture .ticket-qr-panel {
-      border-left: 1px dashed rgba(15, 23, 42, 0.18) !important;
-      border-top: 0 !important;
-    }
-
-    .ticket-horizontal {
+    .form-label {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 196px;
-      min-height: 292px;
+      gap: 0.35rem;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-micro);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--track-label);
+      color: var(--muted);
     }
 
-    .ticket-cut {
-      border-top: 1px solid rgba(15, 23, 42, 0.08);
-    }
-
-    .ticket-hero {
-      position: relative;
-      overflow: hidden;
-      background:
-        linear-gradient(90deg, rgba(255,255,255,0.055) 1px, transparent 1px),
-        linear-gradient(0deg, rgba(255,255,255,0.055) 1px, transparent 1px),
-        radial-gradient(circle at 18% 0%, rgba(96,165,250,0.34), transparent 32%),
-        linear-gradient(135deg, #020617, #0f172a 54%, #1d4ed8);
-      background-size: 18px 18px, 18px 18px, auto, auto;
-    }
-
-    .ticket-hero::after {
-      content: "M";
+    .input-affix { position: relative; }
+    .input-affix .field { padding-left: 2rem; }
+    .input-affix > i,
+    .input-affix > svg {
       position: absolute;
-      right: -20px;
-      bottom: -54px;
-      font-size: 190px;
-      line-height: 1;
-      font-weight: 900;
-      color: rgba(255,255,255,0.08);
+      left: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--faint);
+      pointer-events: none;
     }
 
-    .ticket-chip {
-      border: 1px solid rgba(15, 23, 42, 0.10);
-      background: rgba(255,255,255,0.92);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
-      min-width: 0;
-      overflow: hidden;
-    }
+    /* ============================================================
+       BADGES / ESTADOS - color solo con significado
+       ============================================================ */
 
-    .ticket-chip strong {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-xs);
+      padding: 0.15rem 0.4rem;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-micro);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--track-label);
+      color: var(--ink-2);
+      background: var(--surface);
+      line-height: 1.4;
       white-space: nowrap;
-      line-height: 1.08;
     }
 
-    .ticket-main-chip {
-      min-height: 68px;
+    .badge-blue { color: var(--blue); border-color: rgba(37, 92, 230, 0.3); background: var(--blue-wash); }
+    .badge-green { color: var(--green); border-color: rgba(15, 122, 74, 0.3); background: var(--green-wash); }
+    .badge-red { color: var(--red); border-color: rgba(180, 50, 42, 0.3); background: var(--red-wash); }
+    .badge-amber { color: var(--amber); border-color: rgba(154, 100, 0, 0.3); background: var(--amber-wash); }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-red { background: var(--red); }
+    .dot-amber { background: var(--amber); }
+    .dot-blue { background: var(--blue); }
+
+    /* Barra cuantitativa sutil (ranking) */
+    .quant-track { height: 2px; background: var(--line-soft); width: 100%; }
+    .quant-fill { height: 2px; background: var(--line-strong); }
+
+    /* ============================================================
+       SIDEBAR - columna estructural negra
+       ============================================================ */
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--black);
+      color: rgba(255, 255, 255, 0.72);
+      border-right: 1px solid #000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    .ticket-meta-chip {
-      min-height: 64px;
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-5);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .ticket-micro {
-      font-family: "Courier New", monospace;
-      letter-spacing: 0.04em;
+    .sb-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: var(--r-xs);
+      color: #fff;
+      font-size: var(--fs-base);
+      font-weight: 800;
+      flex: none;
     }
 
-    .ticket-plan-title {
-      line-height: 1.12;
-      overflow-wrap: anywhere;
+    .sb-wordmark {
+      color: #fff;
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin: 0;
     }
 
-    .ticket-qr-panel {
-      border-left: 1px dashed rgba(15, 23, 42, 0.18);
-      background:
-        radial-gradient(circle at 50% 18%, rgba(36,88,211,0.10), transparent 34%),
-        #ffffff;
+    .sb-sub {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-micro);
+      letter-spacing: var(--track-label);
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.38);
+      margin: 2px 0 0;
     }
 
-    .ticket-pill {
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.10);
+    .sb-nav { padding: var(--s-3) 0; display: grid; }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      width: 100%;
+      padding: 0 var(--s-5);
+      height: 38px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.62);
+      font-family: inherit;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background var(--t-fast), color var(--t-fast);
     }
+
+    .nav-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: transparent;
+      transition: background var(--t-fast);
+    }
+
+    .nav-item:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+
+    .nav-item.active { color: #fff; background: rgba(255, 255, 255, 0.06); }
+
+    .nav-item.active::before { background: var(--blue); }
+
+    .nav-item i, .nav-item svg { width: 15px; height: 15px; flex: none; opacity: 0.8; }
+    .nav-item.active i, .nav-item.active svg { opacity: 1; }
+
+    /* Panel HOY - integrado por lineas, no como card flotante */
+    .sb-block {
+      margin-top: auto;
+      padding: var(--s-4) var(--s-5);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sb-label {
+      display: block;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-micro);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--track-label);
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .sb-date {
+      margin: 6px 0 0;
+      color: #fff;
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .sb-stats { margin-top: var(--s-3); display: grid; }
+
+    .sb-stat {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding: 7px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: var(--fs-xs);
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .sb-stat strong {
+      color: #fff;
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sb-foot {
+      padding: var(--s-3) var(--s-5) var(--s-4);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+    }
+
+    .sb-foot-text {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
+      padding: var(--s-3) var(--s-5);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      min-height: 60px;
+    }
+
+    .crumb {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-micro);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--track-label);
+      color: var(--faint);
+    }
+
+    .crumb .crumb-current { color: var(--ink-2); }
+
+    .topbar-actions { display: flex; align-items: center; gap: var(--s-2); }
+
+    /* ============================================================
+       DASHBOARD - bloque KPI jerarquico
+       ============================================================ */
+
+    .kpi-block {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
+    }
+
+    .kpi-cell {
+      padding: var(--s-5);
+      border-left: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .kpi-cell:first-child { border-left: 0; }
+
+    .kpi-foot {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-4);
+      padding: var(--s-3) var(--s-5);
+      border-top: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    /* ============================================================
+       ALERTAS - color concentrado en tag/linea, no en superficie
+       ============================================================ */
+
+    .alert-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--s-4);
+      padding: var(--s-3) var(--s-5);
+      border-bottom: 1px solid var(--line-soft);
+      border-left: 2px solid transparent;
+      transition: background var(--t-fast);
+    }
+
+    .alert-row:last-child { border-bottom: 0; }
+    .alert-row:hover { background: var(--surface-2); }
+    .alert-row.tone-red { border-left-color: var(--red); }
+    .alert-row.tone-amber { border-left-color: var(--amber); }
+
+    /* ============================================================
+       PACKS - selector y tarifario
+       ============================================================ */
 
     .pack-macro {
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
-      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
+      background: var(--surface);
       overflow: hidden;
+      transition: border-color var(--t-fast);
     }
 
-    .pack-macro.active {
-      border-color: rgba(36, 88, 211, 0.42);
-      box-shadow: 0 12px 28px rgba(36, 88, 211, 0.10);
+    .pack-macro.active { border-color: var(--ink); }
+
+    .pack-macro-toggle {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding: var(--s-3) var(--s-4);
+      background: transparent;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background var(--t-fast);
     }
+
+    .pack-macro-toggle:hover { background: var(--surface-2); }
+
+    .pack-choice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      width: 100%;
+      padding: 0.45rem var(--s-3);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+
+    .pack-choice:hover { border-color: var(--line-strong); background: var(--surface-2); }
 
     .pack-choice.active {
-      border-color: rgba(36, 88, 211, 0.45);
-      background: #eef3ff;
-      color: #2458d3;
+      border-color: var(--blue);
+      background: var(--blue-wash);
+      color: var(--blue-ink);
     }
 
-    .scanner-frame {
-      background: #0b1020;
-      min-height: 280px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.08);
+    .pack-choice-price { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    /* Tarifario */
+    .tariff-group + .tariff-group { border-top: 1px solid var(--line); }
+
+    .tariff-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding: var(--s-3) var(--s-5) var(--s-2);
+    }
+
+    .tariff-level { padding: 0 var(--s-5) var(--s-3); }
+
+    .tariff-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 104px;
+      align-items: center;
+      gap: var(--s-3);
+      padding: 0.25rem 0;
+    }
+
+    .tariff-line .field {
+      height: 30px;
+      text-align: right;
+      font-size: var(--fs-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       AGENDA
+       ============================================================ */
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-left: 1px solid var(--line);
+    }
+
+    .calendar-weekdays > span {
+      padding: var(--s-2);
+      border-right: 1px solid var(--line);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-micro);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--track-label);
+      color: var(--muted);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
     }
 
     .calendar-day {
-      min-height: 118px;
+      position: relative;
+      min-height: 104px;
+      padding: var(--s-2);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      transition: background var(--t-fast);
     }
 
-    .calendar-day.is-today {
-      box-shadow: inset 0 0 0 2px rgba(36, 88, 211, 0.35);
+    .calendar-day:hover { background: var(--surface-2); }
+    .calendar-day.is-outside { background: var(--surface-2); }
+    .calendar-day.is-outside .calendar-daynum { color: var(--line-strong); }
+
+    .calendar-day.is-today::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      right: -1px;
+      top: -1px;
+      height: 2px;
+      background: var(--blue);
+      z-index: 1;
     }
+
+    .calendar-daynum {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: var(--fs-xs);
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calendar-day.is-today .calendar-daynum { color: var(--blue); font-weight: 600; }
+
+    .cal-event {
+      display: block;
+      width: 100%;
+      margin-top: 3px;
+      padding: 3px 5px;
+      border: 0;
+      border-left: 2px solid var(--blue);
+      background: var(--black);
+      color: #fff;
+      border-radius: 0;
+      font-family: inherit;
+      font-size: var(--fs-micro);
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: background var(--t-fast);
+    }
+
+    .cal-event:hover { background: #22282F; }
+
+    .cal-event.is-done {
+      background: var(--surface-3);
+      color: var(--muted);
+      border-left-color: var(--green);
+      text-decoration: line-through;
+      cursor: default;
+    }
+
+    /* ============================================================
+       ESCANER
+       ============================================================ */
+
+    .scanner-frame {
+      background: var(--black);
+      min-height: 280px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
+      overflow: hidden;
+    }
+
+    .result-slot {
+      padding: var(--s-3) var(--s-4);
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--line-strong);
+      border-radius: var(--r-xs);
+      background: var(--surface-2);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .result-slot.is-ok { border-left-color: var(--green); background: var(--green-wash); color: var(--green); }
+    .result-slot.is-error { border-left-color: var(--red); background: var(--red-wash); color: var(--red); }
+    .result-slot.is-warn { border-left-color: var(--amber); background: var(--amber-wash); color: var(--amber); }
+
+    /* ============================================================
+       STUDIO
+       ============================================================ */
 
     .canvas-stage {
-      background: #0f172a;
-      border: 1px solid #1f2937;
-      border-radius: 8px;
+      background: var(--black);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xs);
       overflow: auto;
-      padding: 24px;
+      padding: var(--s-6);
+      display: grid;
+      place-items: start center;
+      min-height: 520px;
     }
 
     .social-canvas {
-      width: min(100%, 760px);
-      min-height: 760px;
+      width: min(100%, 720px);
+      min-height: 720px;
       margin: 0 auto;
-      background:
-        radial-gradient(circle at 16% 12%, rgba(255,255,255,0.26), transparent 24%),
-        linear-gradient(135deg, #2458d3, #0f9f8e);
+      background: linear-gradient(135deg, #255CE6, #0F7A4A);
       color: white;
-      border-radius: 8px;
+      border-radius: var(--r-xs);
       overflow: hidden;
       position: relative;
-      box-shadow: 0 30px 80px rgba(2, 6, 23, 0.38);
     }
 
-    .social-canvas.story-format {
-      width: min(100%, 430px);
-      min-height: 764px;
-    }
-
-    .social-canvas.carousel-format {
-      width: min(100%, 900px);
-      min-height: 720px;
-    }
-
-    .social-canvas::before {
-      content: "";
-      position: absolute;
-      inset: 28px;
-      border: 1px solid rgba(255,255,255,0.20);
-      border-radius: 8px;
-      pointer-events: none;
-    }
+    .social-canvas.story-format { width: min(100%, 420px); min-height: 746px; }
+    .social-canvas.carousel-format { width: min(100%, 880px); min-height: 700px; }
 
     .math-watermark {
       position: absolute;
       inset: auto -18px 12px auto;
       font-size: 132px;
-      font-weight: 900;
+      font-weight: 800;
       line-height: 1;
-      color: rgba(255,255,255,0.08);
-      transform: rotate(-8deg);
+      color: rgba(255, 255, 255, 0.08);
       pointer-events: none;
     }
 
     .canvas-grid {
       background-image:
-        linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+        linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
       background-size: 32px 32px;
     }
 
     .formula-chip {
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.22);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--r-xs);
     }
 
     .carousel-slide {
-      min-height: 180px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.20);
-      border-radius: 8px;
-      backdrop-filter: blur(8px);
+      min-height: 170px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--r-xs);
+    }
+
+    /* ============================================================
+       VOUCHER - expresion extrema de la identidad
+       ============================================================ */
+
+    .ticket {
+      width: 720px;
+      max-width: 100%;
+      background: var(--black);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--r-xs);
+      overflow: hidden;
+      font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .ticket-horizontal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 224px;
+      min-height: 300px;
+    }
+
+    .ticket-main {
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .ticket-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .ticket-eyebrow .sep { color: rgba(255, 255, 255, 0.25); }
+
+    .ticket-title {
+      margin: 14px 0 0;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .ticket-subtitle {
+      margin: 8px 0 0;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .ticket-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--r-xs);
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      flex: none;
+    }
+
+    .ticket-plan { margin-top: 26px; }
+
+    .ticket-plan-label {
+      display: block;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .ticket-plan-title {
+      margin: 7px 0 0;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: #fff;
+      overflow-wrap: anywhere;
+    }
+
+    .ticket-grid { display: grid; gap: 8px; margin-top: 14px; }
+    .ticket-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ticket-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .ticket-cell {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--r-xs);
+      padding: 9px 10px;
+      min-width: 0;
+    }
+
+    .ticket-cell-label {
+      display: block;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 8px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.42);
+      line-height: 1.2;
+    }
+
+    .ticket-cell-value {
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticket-qr-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 22px 18px;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+    }
+
+    .ticket-qr-label {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .ticket-qr-box {
+      padding: 8px;
+      background: #fff;
+      border-radius: 0;
+      line-height: 0;
+    }
+
+    .ticket-qr-box img,
+    .ticket-qr-box canvas { display: block; }
+
+    .ticket-code {
+      width: 100%;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.62);
+      word-break: break-all;
+    }
+
+    .ticket-stamp {
+      width: 100%;
+      padding: 9px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--r-xs);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #fff;
+    }
+
+    /* Escenario oculto de exportacion (se mantiene el flujo actual) */
+    .voucher-export-stage {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 800px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #voucherCapture { width: 760px !important; max-width: none !important; }
+    #voucherCapture .ticket-horizontal { grid-template-columns: minmax(0, 1fr) 236px !important; min-height: 312px !important; }
+    #voucherCapture .ticket-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    #voucherCapture .ticket-qr-panel { border-left: 1px solid rgba(255, 255, 255, 0.16) !important; border-top: 0 !important; }
+
+    /* ============================================================
+       MODALES / TOAST
+       ============================================================ */
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--s-4);
+      background: rgba(8, 10, 13, 0.6);
+    }
+
+    .modal-backdrop.flex { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-xs);
+      box-shadow: 0 24px 64px rgba(8, 10, 13, 0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
+      padding: var(--s-4) var(--s-5);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
     }
 
     .scan-toast {
       position: fixed;
       inset: 50% auto auto 50%;
-      width: min(92vw, 460px);
-      transform: translate(-50%, -50%) scale(0.98);
+      width: min(92vw, 420px);
+      transform: translate(-50%, -50%);
       z-index: 70;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity var(--t-base);
     }
 
-    .scan-toast.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
+    .scan-toast.show { opacity: 1; }
 
-    .fade-in {
-      animation: fadeIn 0.22s ease;
-    }
+    .fade-in { animation: fadeIn 0.16s ease; }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @media (max-width: 1023px) {
-      .app-shell {
-        display: block;
-      }
+    /* ============================================================
+       NAV MOVIL
+       ============================================================ */
 
-      .sidebar {
-        display: none;
-      }
-
-      main {
-        padding-bottom: 6.6rem;
-      }
-
-      #calendarGrid,
-      #calendarWeekdays {
-        display: none;
-      }
-
-      .canvas-stage {
-        margin-left: -1rem;
-        margin-right: -1rem;
-        border-left: 0;
-        border-right: 0;
-        border-radius: 0;
-        padding: 12px;
-      }
-
-      .social-canvas,
-      .social-canvas.carousel-format {
-        width: 100%;
-        min-height: 560px;
-      }
-
-      .social-canvas.story-format {
-        width: min(100%, 360px);
-        min-height: 640px;
-      }
-
-      #voucherModal {
-        align-items: flex-start;
-        overflow-y: auto;
-        padding: 0.75rem;
-      }
-
-      #voucherModal > div {
-        max-height: none;
-        padding: 0.75rem;
-      }
-
-      .ticket {
-        width: min(100%, 350px);
-        border-radius: 18px;
-      }
-
-      .ticket-horizontal {
-        grid-template-columns: 1fr;
-        min-height: 0;
-      }
-
-      .ticket .ticket-hero,
-      .ticket .ticket-body {
-        padding: 0.85rem !important;
-      }
-
-      .ticket .ticket-cut {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .ticket-chip {
-        border-radius: 14px !important;
-        padding: 0.55rem !important;
-      }
-
-      .ticket h4 {
-        font-size: 1.25rem !important;
-      }
-
-      .ticket-qr-panel {
-        border-left: 0;
-        border-top: 1px dashed rgba(15, 23, 42, 0.18);
-        padding: 0.7rem !important;
-      }
-
-      .ticket-mobile-qr-row {
-        display: grid !important;
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: 0.75rem;
-        text-align: left;
-        align-items: center;
-      }
-
-      .math-watermark {
-        font-size: 88px;
-      }
+    .mobile-nav {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 40;
+      display: none;
+      background: var(--black);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    @media (max-width: 460px) {
-      .top-action {
-        display: none;
-      }
+    .mobile-nav-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
-      .top-action-label {
-        display: none;
-      }
+    .mobile-nav-item {
+      position: relative;
+      display: grid;
+      place-items: center;
+      gap: 3px;
+      padding: 9px 2px calc(9px + env(safe-area-inset-bottom, 0px));
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.55);
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color var(--t-fast);
+    }
+
+    .mobile-nav-item i, .mobile-nav-item svg { width: 17px; height: 17px; }
+
+    .mobile-nav-item.active { color: #fff; background: rgba(255, 255, 255, 0.06); }
+
+    .mobile-nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--blue);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+
+    @media (max-width: 1279px) {
+      .kpi-block { grid-template-columns: 1fr 1fr; }
+      .kpi-hero-cell { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+      .kpi-cell:nth-child(2) { border-left: 0; }
+    }
+
+    @media (max-width: 1023px) {
+      .app-shell { display: block; }
+      .sidebar { display: none; }
+      .mobile-nav { display: block; }
+      main { padding-bottom: 68px; }
+      .workspace { padding: var(--s-4); }
+      .topbar { padding: var(--s-3) var(--s-4); }
+      .panel-head { padding: var(--s-3) var(--s-4); }
+      .panel-body { padding: var(--s-4); }
+      .row, .data-row, .row-head, .alert-row { padding-left: var(--s-4); padding-right: var(--s-4); }
+      .tariff-group-head, .tariff-level { padding-left: var(--s-4); padding-right: var(--s-4); }
+
+      #calendarGrid, #calendarWeekdays { display: none; }
+
+      .canvas-stage { padding: var(--s-3); min-height: 0; }
+      .social-canvas, .social-canvas.carousel-format { width: 100%; min-height: 540px; }
+      .social-canvas.story-format { width: min(100%, 340px); min-height: 620px; }
+
+      #voucherModal { align-items: flex-start; overflow-y: auto; }
+
+      .ticket { width: 100%; }
+      .ticket-horizontal { grid-template-columns: 1fr; min-height: 0; }
+      .ticket-main { padding: 16px; }
+      .ticket-title { font-size: 24px; }
+      .ticket-plan { margin-top: 18px; }
+      .ticket-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ticket-qr-panel { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.16); padding: 16px; }
+      .math-watermark { font-size: 88px; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-block { grid-template-columns: 1fr; }
+      .kpi-cell { border-left: 0; border-top: 1px solid var(--line); }
+      .kpi-hero-cell { border-top: 0; border-bottom: 0; }
+      .top-action-label { display: none; }
+      .btn-search-label { display: none; }
     }
 
     @media print {
-      body * {
-        visibility: hidden;
-      }
-
-      #voucherCapture,
-      #voucherCapture * {
-        visibility: visible;
-      }
-
-      #voucherCapture {
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
+      body * { visibility: hidden; }
+      #voucherCapture, #voucherCapture * { visibility: visible; }
+      #voucherCapture { position: absolute; left: 0; top: 0; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar sticky top-0 h-screen p-4">
-      <div class="flex h-full flex-col">
-        <div class="flex items-center gap-3 px-2 py-2">
-          <div class="grid h-11 w-11 place-items-center rounded-lg bg-white text-lg font-black text-ink">M</div>
-          <div>
-            <p class="text-xs font-bold text-white/45">Sistema de clases</p>
-            <h1 class="text-lg font-black">Matematiks</h1>
-          </div>
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-mark">M</div>
+        <div>
+          <h1 class="sb-wordmark">Matematiks</h1>
+          <p class="sb-sub">Sistema de clases</p>
         </div>
+      </div>
 
-        <nav class="mt-6 grid gap-2" id="desktopNav">
-          <button class="nav-item active flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="dashboard">
-            <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
-            Dashboard
-          </button>
-          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="students">
-            <i data-lucide="users" class="h-5 w-5"></i>
-            Alumnos
-          </button>
-          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="packs">
-            <i data-lucide="ticket" class="h-5 w-5"></i>
-            Packs
-          </button>
-          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="calendar">
-            <i data-lucide="calendar-days" class="h-5 w-5"></i>
-            Agenda
-          </button>
-          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="scanner">
-            <i data-lucide="scan-qr-code" class="h-5 w-5"></i>
-            Escáner
-          </button>
-          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="ai">
-            <i data-lucide="sparkles" class="h-5 w-5"></i>
-            Canva IA
-          </button>
-          <button class="nav-item flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold" data-view-target="settings">
-            <i data-lucide="settings-2" class="h-5 w-5"></i>
-            Sistema
-          </button>
-        </nav>
+      <nav class="sb-nav" id="desktopNav">
+        <button class="nav-item active" data-view-target="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          Dashboard
+        </button>
+        <button class="nav-item" data-view-target="students">
+          <i data-lucide="users"></i>
+          Alumnos
+        </button>
+        <button class="nav-item" data-view-target="packs">
+          <i data-lucide="ticket"></i>
+          Packs
+        </button>
+        <button class="nav-item" data-view-target="calendar">
+          <i data-lucide="calendar-days"></i>
+          Agenda
+        </button>
+        <button class="nav-item" data-view-target="scanner">
+          <i data-lucide="scan-line"></i>
+          Escáner
+        </button>
+        <button class="nav-item" data-view-target="ai">
+          <i data-lucide="square-pen"></i>
+          Studio
+        </button>
+        <button class="nav-item" data-view-target="settings">
+          <i data-lucide="sliders-horizontal"></i>
+          Sistema
+        </button>
+      </nav>
 
-        <div class="mt-6 rounded-lg border border-white/10 bg-white/5 p-4">
-          <p class="text-xs font-bold uppercase text-white/45">Hoy</p>
-          <p id="todayLabel" class="mt-2 text-sm font-black"></p>
-          <div id="sidebarStats" class="mt-4 grid gap-3 text-sm"></div>
-        </div>
+      <div class="sb-block">
+        <span class="sb-label">Hoy</span>
+        <p id="todayLabel" class="sb-date"></p>
+        <div id="sidebarStats" class="sb-stats"></div>
+      </div>
 
-        <div class="mt-auto rounded-lg border border-white/10 bg-white/5 p-4">
-          <p class="text-xs font-bold uppercase text-white/45">Estado</p>
-          <p class="mt-2 text-sm font-bold text-amber-200">Modo local activo</p>
-          <p class="mt-1 text-xs leading-5 text-white/55">Para sincronizar varios dispositivos hay que conectar nube.</p>
-        </div>
+      <div class="sb-foot">
+        <span id="sidebarStateDot" class="dot dot-green"></span>
+        <span id="sidebarStateText" class="sb-foot-text">Base compartida</span>
       </div>
     </aside>
 
-    <main class="min-w-0">
-      <header class="sticky top-0 z-30 border-b border-line bg-white/90 px-4 py-3 backdrop-blur lg:px-6">
-        <div class="flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-slate-500">Matematiks Clases</p>
-            <h2 id="pageTitle" class="truncate text-xl font-black text-ink">Dashboard</h2>
+    <main>
+      <!-- ==================== TOPBAR ==================== -->
+      <header class="topbar">
+        <div class="min-w-0">
+          <div class="crumb">
+            <span>Matematiks</span>
+            <span>/</span>
+            <span id="pageCrumb" class="crumb-current">Dashboard</span>
           </div>
-          <div class="flex items-center gap-2">
-            <button class="btn btn-muted hidden sm:inline-flex" data-view-target="students">
-              <i data-lucide="search" class="h-4 w-4"></i>
-              Buscar
-            </button>
-            <button class="btn btn-primary top-action hidden md:inline-flex" data-view-target="scanner" aria-label="Abrir escáner">
-              <i data-lucide="scan-line" class="h-4 w-4"></i>
-              <span class="top-action-label hidden sm:inline">Escanear</span>
-            </button>
-          </div>
+          <h2 id="pageTitle" class="title-page mt-1 truncate">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" data-view-target="students">
+            <i data-lucide="search" class="h-4 w-4"></i>
+            <span class="btn-search-label">Buscar</span>
+          </button>
+          <button class="btn btn-accent top-action" data-view-target="scanner" aria-label="Abrir escáner">
+            <i data-lucide="scan-line" class="h-4 w-4"></i>
+            <span class="top-action-label">Escanear</span>
+          </button>
         </div>
       </header>
 
-      <div class="p-4 lg:p-6">
-        <section id="view-dashboard" class="view active">
-          <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4" id="metricsGrid"></div>
+      <div class="workspace">
 
-          <div class="mt-4 grid gap-4 xl:grid-cols-[1.35fr_0.9fr]">
-            <section class="card p-5">
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <!-- ==================== DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view active">
+          <div id="metricsGrid"></div>
+
+          <div class="mt-4 grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+            <section class="surface">
+              <div class="panel-head">
                 <div>
-                  <p class="text-xs font-extrabold uppercase text-brand">Ingresos por alumno</p>
-                  <h3 class="mt-1 text-lg font-black">Ranking financiero</h3>
+                  <span class="eyebrow">Ingresos por alumno</span>
+                  <h3 class="title-section mt-1">Ranking financiero</h3>
                 </div>
-                <button class="btn btn-muted" data-view-target="packs">
+                <button class="btn btn-ghost" data-view-target="packs">
                   <i data-lucide="plus" class="h-4 w-4"></i>
-                  Cargar pack
+                  Nueva venta
                 </button>
               </div>
-              <div id="topStudents" class="mt-5 grid gap-3"></div>
+              <div id="topStudents"></div>
             </section>
 
-            <section class="card p-5">
-              <div class="flex items-center justify-between gap-3">
+            <section class="surface">
+              <div class="panel-head">
                 <div>
-                  <p class="text-xs font-extrabold uppercase text-tealx">Operación</p>
-                  <h3 class="mt-1 text-lg font-black">Resumen rápido</h3>
+                  <span class="eyebrow">Operación</span>
+                  <h3 class="title-section mt-1">Resumen</h3>
                 </div>
-                <i data-lucide="activity" class="h-6 w-6 text-tealx"></i>
               </div>
-              <div id="quickInsights" class="mt-5 grid gap-3"></div>
+              <div id="quickInsights"></div>
             </section>
           </div>
 
-          <section class="card mt-4 p-5">
-            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <section class="surface mt-4">
+            <div class="panel-head">
               <div>
-                <p class="text-xs font-extrabold uppercase text-coral">Alertas de semaforo</p>
-                <h3 class="mt-1 text-lg font-black">Alumnos que necesitan seguimiento</h3>
+                <span class="eyebrow">Seguimiento</span>
+                <h3 class="title-section mt-1">Alertas</h3>
               </div>
-              <i data-lucide="sirene" class="h-6 w-6 text-coral"></i>
+              <span id="alertsCount" class="badge">0</span>
             </div>
-            <div id="studentAlerts" class="mt-5 grid gap-3 lg:grid-cols-2"></div>
+            <div id="studentAlerts"></div>
           </section>
 
-          <div class="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
-            <section class="card p-5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-lg font-black">Últimas asistencias</h3>
-                <button class="btn btn-muted" data-view-target="scanner">
-                  <i data-lucide="scan-qr-code" class="h-4 w-4"></i>
-                  Abrir escáner
+          <div class="mt-4 grid gap-4 xl:grid-cols-3">
+            <section class="surface">
+              <div class="panel-head">
+                <h3 class="title-section">Últimas asistencias</h3>
+                <button class="btn btn-ghost btn-sm" data-view-target="scanner">
+                  <i data-lucide="scan-line" class="h-3.5 w-3.5"></i>
+                  Escáner
                 </button>
               </div>
-              <div id="attendanceFeedDashboard" class="mt-5 grid gap-3"></div>
+              <div id="attendanceFeedDashboard"></div>
             </section>
 
-            <section class="card p-5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-lg font-black">Contactos rápidos</h3>
-                <button class="btn btn-muted" data-view-target="students">
-                  <i data-lucide="users" class="h-4 w-4"></i>
-                  Ver todos
-                </button>
-              </div>
-              <div id="contactCardsCompact" class="mt-5 grid gap-3"></div>
-            </section>
-          </div>
-
-          <div class="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
-            <section class="card p-5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-lg font-black">Proximas clases</h3>
-                <button class="btn btn-muted" data-view-target="calendar">
-                  <i data-lucide="calendar-plus" class="h-4 w-4"></i>
+            <section class="surface">
+              <div class="panel-head">
+                <h3 class="title-section">Próximas clases</h3>
+                <button class="btn btn-ghost btn-sm" data-view-target="calendar">
+                  <i data-lucide="calendar-days" class="h-3.5 w-3.5"></i>
                   Agenda
                 </button>
               </div>
-              <div id="upcomingDashboard" class="mt-5 grid gap-3"></div>
+              <div id="upcomingDashboard"></div>
             </section>
 
-            <section class="card p-5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-lg font-black">Canva matematico</h3>
-                <button class="btn btn-muted" data-view-target="ai">
-                  <i data-lucide="sparkles" class="h-4 w-4"></i>
-                  Crear
+            <section class="surface">
+              <div class="panel-head">
+                <h3 class="title-section">Contactos</h3>
+                <button class="btn btn-ghost btn-sm" data-view-target="students">
+                  <i data-lucide="users" class="h-3.5 w-3.5"></i>
+                  Ver todos
                 </button>
               </div>
-              <div class="mt-5 rounded-lg border border-line bg-slate-50 p-4">
-                <p class="font-black">Generador para redes</p>
-                <p class="mt-2 text-sm text-slate-600">Crea una placa cuadrada con gancho, formulas y llamada a la accion.</p>
-              </div>
+              <div id="contactCardsCompact"></div>
             </section>
           </div>
         </section>
 
+        <!-- ==================== ALUMNOS ==================== -->
         <section id="view-students" class="view">
-          <div class="grid gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
-            <section class="card p-5">
-              <div class="flex items-center justify-between gap-3">
+          <div class="grid gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
+            <section class="surface self-start">
+              <div class="panel-head">
                 <div>
-                  <p class="text-xs font-extrabold uppercase text-brand">Alumno</p>
-                  <h3 class="mt-1 text-lg font-black">Alta rápida</h3>
+                  <span class="eyebrow">Alumno</span>
+                  <h3 class="title-section mt-1">Alta rápida</h3>
                 </div>
-                <i data-lucide="user-plus" class="h-6 w-6 text-brand"></i>
               </div>
-              <form id="studentForm" class="mt-5 grid gap-4">
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Nombre completo
-                  <input name="fullName" required class="field" placeholder="Ej: Sofía Martínez" />
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Teléfono
-                  <input name="phone" required class="field" placeholder="+54 11 5555 2222" />
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Email
-                  <input name="email" type="email" required class="field" placeholder="alumno@email.com" />
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Notas
-                  <textarea name="notes" rows="4" class="field" placeholder="Nivel, disponibilidad, temas a reforzar..."></textarea>
-                </label>
-                <button class="btn btn-dark w-full" type="submit">
-                  <i data-lucide="save" class="h-4 w-4"></i>
-                  Guardar alumno
-                </button>
-              </form>
+              <div class="panel-body">
+                <form id="studentForm" class="form-grid">
+                  <label class="form-label">
+                    Nombre completo
+                    <input name="fullName" required class="field" placeholder="Sofía Martínez" />
+                  </label>
+                  <label class="form-label">
+                    Teléfono
+                    <input name="phone" required class="field" placeholder="+54 11 5555 2222" />
+                  </label>
+                  <label class="form-label">
+                    Email
+                    <input name="email" type="email" required class="field" placeholder="alumno@email.com" />
+                  </label>
+                  <label class="form-label">
+                    Notas
+                    <textarea name="notes" rows="3" class="field" placeholder="Nivel, disponibilidad, temas a reforzar"></textarea>
+                  </label>
+                  <button class="btn btn-primary btn-block mt-1" type="submit">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    Guardar alumno
+                  </button>
+                </form>
+              </div>
             </section>
 
-            <section class="card p-5">
-              <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <section class="surface">
+              <div class="panel-head">
                 <div>
-                  <p class="text-xs font-extrabold uppercase text-tealx">Base</p>
-                  <h3 class="mt-1 text-lg font-black">Alumnos registrados</h3>
+                  <span class="eyebrow">Base</span>
+                  <h3 class="title-section mt-1">Alumnos registrados</h3>
                 </div>
-                <div class="relative w-full md:max-w-md">
-                  <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-                  <input id="studentSearch" class="field pl-10" placeholder="Buscar nombre, mail o teléfono" />
+                <div class="input-affix w-full max-w-xs">
+                  <i data-lucide="search" class="h-4 w-4"></i>
+                  <input id="studentSearch" class="field" placeholder="Buscar nombre, mail o teléfono" />
                 </div>
               </div>
-              <div id="studentsTable" class="mt-5"></div>
+              <div id="studentsTable"></div>
             </section>
           </div>
         </section>
 
+        <!-- ==================== PACKS Y VOUCHERS ==================== -->
         <section id="view-packs" class="view">
-          <div class="grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
-            <section class="card p-5">
-              <div class="flex items-center justify-between gap-3">
+          <div class="grid gap-4 xl:grid-cols-[340px_minmax(0,1fr)_300px]">
+
+            <!-- IZQUIERDA: nueva venta -->
+            <section class="surface self-start">
+              <div class="panel-head">
                 <div>
-                  <p class="text-xs font-extrabold uppercase text-coral">Cobro</p>
-                  <h3 class="mt-1 text-lg font-black">Asignar pack</h3>
+                  <span class="eyebrow">Cobro</span>
+                  <h3 class="title-section mt-1">Nueva venta</h3>
                 </div>
-                <i data-lucide="receipt" class="h-6 w-6 text-coral"></i>
               </div>
-              <form id="packForm" class="mt-5 grid gap-4">
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Alumno
-                  <select id="packStudentId" required class="field"></select>
-                </label>
-                <div class="grid gap-2">
-                  <div class="flex items-start gap-2">
-                    <div class="grid flex-1 gap-2">
-                      <label class="text-sm font-bold text-slate-600" for="packTemplateSelect">Pack predeterminado</label>
-                      <select id="packTemplateSelect" class="field hidden"></select>
-                      <div id="packTemplateGroups" class="grid gap-2"></div>
-                    </div>
-                    <button id="editPackSaleBtn" class="btn btn-muted mb-0" type="button" title="Editar precio de esta venta">
-                      <i data-lucide="pencil" class="h-4 w-4"></i>
-                    </button>
+              <div class="panel-body">
+                <form id="packForm" class="form-grid">
+                  <label class="form-label">
+                    Alumno
+                    <select id="packStudentId" required class="field"></select>
+                  </label>
+
+                  <div class="grid gap-2">
+                    <span class="eyebrow">Pack</span>
+                    <select id="packTemplateSelect" class="field hidden"></select>
+                    <div id="packTemplateGroups" class="grid"></div>
                   </div>
-                  <p class="text-xs font-bold text-slate-500">Tocá una macro de pack y elegí el nivel. Se carga todo automático.</p>
-                </div>
-                <div class="grid gap-4 sm:grid-cols-2">
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Clases
-                    <input id="packClassCount" name="classCount" type="number" min="1" step="1" required class="field" readonly />
+
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="form-label">
+                      Clases
+                      <input id="packClassCount" name="classCount" type="number" min="1" step="1" required class="field" readonly />
+                    </label>
+                    <label class="form-label">
+                      <span class="flex items-center justify-between gap-2">
+                        Monto
+                        <button id="editPackSaleBtn" class="link-action" type="button" title="Editar precio de esta venta">
+                          <i data-lucide="pencil" class="h-3 w-3"></i>
+                          Editar
+                        </button>
+                      </span>
+                      <input id="packAmount" name="amount" type="number" min="0" step="0.01" required class="field" placeholder="48000" readonly />
+                    </label>
+                  </div>
+
+                  <label class="form-label">
+                    Fecha
+                    <input id="purchaseDate" name="purchaseDate" type="date" required class="field" />
                   </label>
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Monto
-                    <input id="packAmount" name="amount" type="number" min="0" step="0.01" required class="field" placeholder="48000" readonly />
-                  </label>
-                </div>
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Fecha
-                  <input id="purchaseDate" name="purchaseDate" type="date" required class="field" />
-                </label>
-                <button class="btn btn-primary w-full" type="submit">
-                  <i data-lucide="ticket-plus" class="h-4 w-4"></i>
-                  Guardar y generar voucher
-                </button>
-              </form>
+
+                  <button class="btn btn-accent btn-block mt-1" type="submit">
+                    <i data-lucide="ticket" class="h-4 w-4"></i>
+                    Generar voucher
+                  </button>
+                </form>
+              </div>
             </section>
 
-            <section class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-              <div class="card p-5">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-lg font-black">Historial de packs</h3>
-                  <button id="openLastVoucherBtn" class="btn btn-muted">
-                    <i data-lucide="qr-code" class="h-4 w-4"></i>
+            <!-- CENTRO: actividad -->
+            <div class="grid gap-4 content-start">
+              <section class="surface">
+                <div class="panel-head">
+                  <div>
+                    <span class="eyebrow">Actividad</span>
+                    <h3 class="title-section mt-1">Historial</h3>
+                  </div>
+                  <button id="openLastVoucherBtn" class="btn btn-ghost btn-sm">
+                    <i data-lucide="qr-code" class="h-3.5 w-3.5"></i>
                     Último voucher
                   </button>
                 </div>
-                <div id="packsHistory" class="mt-5 grid gap-3"></div>
-              </div>
-              <div class="grid gap-4">
-              <div class="card p-5">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <h3 class="text-lg font-black">Precios por pack</h3>
-                    <p class="mt-1 text-sm font-bold text-slate-500">Editá los precios directo en cada tablero.</p>
-                  </div>
-                  <button id="clearTemplateFormBtn" class="btn btn-muted" type="button">
-                    <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
-                    Reset
-                  </button>
+                <div id="packsHistory"></div>
+              </section>
+            </div>
+
+            <!-- DERECHA: tarifario -->
+            <section class="surface self-start">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Precios</span>
+                  <h3 class="title-section mt-1">Tarifario</h3>
                 </div>
-                <form id="packTemplateForm" class="hidden">
-                  <input id="templateId" type="hidden" />
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Nivel
-                    <select id="templateLevel" class="field" required>
-                      <option value="Primaria">Primaria</option>
-                      <option value="Secundaria">Secundaria</option>
-                      <option value="Universitario">Universitario</option>
-                    </select>
-                  </label>
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Modalidad
-                    <select id="templateMode" class="field" required>
-                      <option value="Individual">Individual</option>
-                      <option value="Compartida">Compartida</option>
-                    </select>
+                <button id="clearTemplateFormBtn" class="btn btn-ghost btn-sm" type="button" title="Resetear todos los precios">
+                  <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
+
+              <!-- Form legacy de alta/edición de template: se conserva el flujo, oculto -->
+              <form id="packTemplateForm" class="hidden">
+                <input id="templateId" type="hidden" />
+                <select id="templateLevel" required>
+                  <option value="Primaria">Primaria</option>
+                  <option value="Secundaria">Secundaria</option>
+                  <option value="Universitario">Universitario</option>
+                </select>
+                <select id="templateMode" required>
+                  <option value="Individual">Individual</option>
+                  <option value="Compartida">Compartida</option>
+                </select>
+                <select id="templateClasses" required>
+                  <option value="1">Clase suelta</option>
+                  <option value="4">Pack 4 clases</option>
+                  <option value="8">Pack 8 clases</option>
+                </select>
+                <input id="templatePrice" type="number" min="0" step="0.01" required />
+                <button type="submit">Guardar</button>
+              </form>
+
+              <div id="packTemplatesList"></div>
+            </section>
+          </div>
+
+          <section class="surface mt-4">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Voucher</span>
+                <h3 class="title-section mt-1">Vista previa</h3>
+              </div>
+              <span class="eyebrow">Idéntico a la imagen que se envía</span>
+            </div>
+            <div class="panel-body flex justify-center">
+              <div id="voucherPreviewSlot" class="ticket"></div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ==================== AGENDA ==================== -->
+        <section id="view-calendar" class="view">
+          <div class="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
+            <section class="surface self-start">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Agenda</span>
+                  <h3 class="title-section mt-1">Programar clase</h3>
+                </div>
+              </div>
+              <div class="panel-body">
+                <form id="scheduleForm" class="form-grid">
+                  <label class="form-label">
+                    Alumno
+                    <select id="scheduleStudentId" required class="field"></select>
                   </label>
                   <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="grid gap-2 text-sm font-bold text-slate-600">
-                      Tipo de pack
-                      <select id="templateClasses" class="field" required>
-                        <option value="1">Clase suelta</option>
-                        <option value="4">Pack 4 clases</option>
-                        <option value="8">Pack 8 clases</option>
-                      </select>
+                    <label class="form-label">
+                      Fecha
+                      <input id="scheduleDate" name="date" type="date" required class="field" />
                     </label>
-                    <label class="grid gap-2 text-sm font-bold text-slate-600">
-                      Precio
-                      <input id="templatePrice" type="number" min="0" step="0.01" class="field" required />
+                    <label class="form-label">
+                      Hora
+                      <input name="time" type="time" required class="field" value="18:00" />
                     </label>
                   </div>
-                  <button class="btn btn-dark w-full" type="submit">
-                    <i data-lucide="save" class="h-4 w-4"></i>
-                    Guardar pack default
+                  <label class="form-label">
+                    Tema
+                    <input name="topic" class="field" placeholder="Ecuaciones, funciones, derivadas" />
+                  </label>
+                  <label class="form-label">
+                    Notas
+                    <textarea name="notes" rows="3" class="field" placeholder="Material, objetivo o recordatorio"></textarea>
+                  </label>
+                  <button class="btn btn-accent btn-block mt-1" type="submit">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    Guardar clase
                   </button>
                 </form>
-                <div id="packTemplatesList" class="mt-4 grid gap-2"></div>
-              </div>
-              <div class="card p-5">
-                <h3 class="text-lg font-black">Vista del voucher</h3>
-                <div class="mt-5 flex justify-center">
-                  <div id="voucherPreviewSlot" class="ticket"></div>
-                </div>
-              </div>
               </div>
             </section>
+
+            <div class="grid gap-4 content-start">
+              <section class="surface">
+                <div class="panel-head">
+                  <div>
+                    <span class="eyebrow">Calendario</span>
+                    <h3 id="calendarTitle" class="title-section mt-1">Mes actual</h3>
+                  </div>
+                  <div class="flex gap-1">
+                    <button id="prevMonthBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Mes anterior"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
+                    <button id="todayMonthBtn" class="btn btn-ghost" type="button">Hoy</button>
+                    <button id="nextMonthBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Mes siguiente"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
+                  </div>
+                </div>
+                <div id="mobileCalendarList" class="lg:hidden"></div>
+                <div class="hidden lg:block">
+                  <div id="calendarWeekdays" class="calendar-weekdays">
+                    <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+                  </div>
+                  <div id="calendarGrid" class="calendar-grid"></div>
+                </div>
+              </section>
+
+              <section class="surface">
+                <div class="panel-head">
+                  <h3 class="title-section">Clases cargadas</h3>
+                </div>
+                <div id="scheduleHistory"></div>
+              </section>
+            </div>
           </div>
         </section>
 
-        <section id="view-calendar" class="view">
-          <div class="grid gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
-            <section class="card p-5">
-              <div class="flex items-center justify-between gap-3">
+        <!-- ==================== ESCÁNER ==================== -->
+        <section id="view-scanner" class="view">
+          <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+            <section class="surface">
+              <div class="panel-head">
                 <div>
-                  <p class="text-xs font-extrabold uppercase text-brand">Agenda</p>
-                  <h3 class="mt-1 text-lg font-black">Programar clase</h3>
-                </div>
-                <i data-lucide="calendar-plus" class="h-6 w-6 text-brand"></i>
-              </div>
-              <form id="scheduleForm" class="mt-5 grid gap-4">
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Alumno
-                  <select id="scheduleStudentId" required class="field"></select>
-                </label>
-                <div class="grid gap-4 sm:grid-cols-2">
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Fecha
-                    <input id="scheduleDate" name="date" type="date" required class="field" />
-                  </label>
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Hora
-                    <input name="time" type="time" required class="field" value="18:00" />
-                  </label>
-                </div>
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Tema
-                  <input name="topic" class="field" placeholder="Ej: ecuaciones, funciones, derivadas" />
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Notas
-                  <textarea name="notes" rows="3" class="field" placeholder="Material, objetivo o recordatorio..."></textarea>
-                </label>
-                <button class="btn btn-primary w-full" type="submit">
-                  <i data-lucide="save" class="h-4 w-4"></i>
-                  Guardar clase
-                </button>
-              </form>
-            </section>
-
-            <section class="card p-5">
-              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p class="text-xs font-extrabold uppercase text-tealx">Calendario</p>
-                  <h3 id="calendarTitle" class="mt-1 text-lg font-black">Mes actual</h3>
+                  <span class="eyebrow">Asistencia</span>
+                  <h3 class="title-section mt-1">Escáner QR</h3>
                 </div>
                 <div class="flex gap-2">
-                  <button id="prevMonthBtn" class="btn btn-muted" type="button"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
-                  <button id="todayMonthBtn" class="btn btn-muted" type="button">Hoy</button>
-                  <button id="nextMonthBtn" class="btn btn-muted" type="button"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
-                </div>
-              </div>
-              <div id="mobileCalendarList" class="mt-5 grid gap-3 lg:hidden"></div>
-              <div id="calendarWeekdays" class="mt-5 grid grid-cols-7 gap-2 text-center text-xs font-black uppercase text-slate-500">
-                <span>Lun</span><span>Mar</span><span>Mie</span><span>Jue</span><span>Vie</span><span>Sab</span><span>Dom</span>
-              </div>
-              <div id="calendarGrid" class="mt-2 grid grid-cols-7 gap-2"></div>
-              <div id="scheduleHistory" class="mt-5 grid gap-3"></div>
-            </section>
-          </div>
-        </section>
-
-        <section id="view-scanner" class="view">
-          <div class="grid gap-4 xl:grid-cols-[minmax(0,1.05fr)_420px]">
-            <section class="card p-5">
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p class="text-xs font-extrabold uppercase text-tealx">Asistencia</p>
-                  <h3 class="mt-1 text-lg font-black">Escáner QR</h3>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <button id="startScannerBtn" class="btn btn-teal">
+                  <button id="startScannerBtn" class="btn btn-accent">
                     <i data-lucide="camera" class="h-4 w-4"></i>
                     Iniciar
                   </button>
-                  <button id="stopScannerBtn" class="btn btn-muted">
+                  <button id="stopScannerBtn" class="btn btn-ghost">
                     <i data-lucide="camera-off" class="h-4 w-4"></i>
                     Detener
                   </button>
                 </div>
               </div>
-              <div class="scanner-frame mt-5 p-3">
-                <div id="reader" class="overflow-hidden rounded-lg"></div>
-                <div id="scannerIdle" class="grid min-h-[238px] place-items-center text-center text-white/70">
-                  <div>
-                    <i data-lucide="scan-qr-code" class="mx-auto h-12 w-12"></i>
-                    <p class="mt-3 text-sm font-bold">Cámara lista para escanear vouchers</p>
+              <div class="panel-body">
+                <div class="scanner-frame">
+                  <div id="reader" class="overflow-hidden"></div>
+                  <div id="scannerIdle" class="grid min-h-[240px] place-items-center text-center">
+                    <div>
+                      <i data-lucide="scan-line" class="mx-auto h-8 w-8 text-white/40"></i>
+                      <p class="mt-3 text-xs font-semibold text-white/50">Cámara lista para escanear vouchers</p>
+                    </div>
                   </div>
                 </div>
+                <p id="scannerStatus" class="mt-4 text-xs font-semibold text-muted">Abrí esta vista desde el celular y aceptá permisos de cámara.</p>
               </div>
-              <p id="scannerStatus" class="mt-4 text-sm font-bold text-slate-500">Abrí esta vista desde el celular y aceptá permisos de cámara.</p>
             </section>
 
-            <section class="card p-5">
-              <h3 class="text-lg font-black">Descontar clase</h3>
-              <form id="attendanceForm" class="mt-5 grid gap-4">
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Código del voucher o ID del alumno
-                  <input id="scanCode" required class="field" placeholder="matematiks://voucher/TRX-..." />
-                </label>
-                <div class="grid gap-2 sm:grid-cols-2">
-                  <button class="btn btn-teal w-full" type="submit">
-                    <i data-lucide="check-circle-2" class="h-4 w-4"></i>
-                    Procesar
-                  </button>
-                  <button id="clearScanBtn" class="btn btn-muted w-full" type="button">
-                    <i data-lucide="eraser" class="h-4 w-4"></i>
-                    Limpiar
-                  </button>
+            <div class="grid gap-4 content-start">
+              <section class="surface">
+                <div class="panel-head">
+                  <h3 class="title-section">Descontar clase</h3>
                 </div>
-              </form>
-              <div id="attendanceResult" class="mt-5 rounded-lg border border-dashed border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">
-                Esperando un voucher para descontar asistencia.
-              </div>
-              <div class="mt-5">
-                <h4 class="text-sm font-black uppercase text-slate-500">Últimos movimientos</h4>
-                <div id="attendanceFeed" class="mt-3 grid gap-3"></div>
-              </div>
-            </section>
+                <div class="panel-body">
+                  <form id="attendanceForm" class="form-grid">
+                    <label class="form-label">
+                      Código del voucher o ID del alumno
+                      <input id="scanCode" required class="field mono" placeholder="matematiks://voucher/TRX-..." />
+                    </label>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                      <button class="btn btn-accent btn-block" type="submit">
+                        <i data-lucide="check" class="h-4 w-4"></i>
+                        Procesar
+                      </button>
+                      <button id="clearScanBtn" class="btn btn-ghost btn-block" type="button">
+                        <i data-lucide="eraser" class="h-4 w-4"></i>
+                        Limpiar
+                      </button>
+                    </div>
+                  </form>
+                  <div id="attendanceResult" class="result-slot mt-4">
+                    Esperando un voucher para descontar asistencia.
+                  </div>
+                </div>
+              </section>
+
+              <section class="surface">
+                <div class="panel-head">
+                  <h3 class="title-section">Últimos movimientos</h3>
+                </div>
+                <div id="attendanceFeed"></div>
+              </section>
+            </div>
           </div>
         </section>
 
+        <!-- ==================== STUDIO ==================== -->
         <section id="view-ai" class="view">
-          <div class="grid gap-4 2xl:grid-cols-[430px_minmax(0,1fr)]">
-            <section class="card p-5">
-              <div class="flex items-center justify-between gap-3">
+          <div class="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
+            <section class="surface self-start">
+              <div class="panel-head">
                 <div>
-                  <p class="text-xs font-extrabold uppercase text-coral">Estudio creativo</p>
-                  <h3 class="mt-1 text-lg font-black">Generador para redes</h3>
+                  <span class="eyebrow">Matematiks</span>
+                  <h3 class="title-section mt-1">Studio</h3>
                 </div>
-                <i data-lucide="sparkles" class="h-6 w-6 text-coral"></i>
               </div>
-              <form id="aiCanvasForm" class="mt-5 grid gap-4">
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Tema matematico
-                  <input id="aiTopic" class="field" placeholder="Ej: fracciones, funciones, derivadas" value="Ecuaciones de primer grado" />
-                </label>
-                <div class="grid gap-4 sm:grid-cols-2">
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Nivel
-                    <select id="aiLevel" class="field">
-                      <option>Primaria</option>
-                      <option selected>Secundaria</option>
-                      <option>Ingreso universitario</option>
-                      <option>Universidad</option>
+              <div class="panel-body">
+                <form id="aiCanvasForm" class="form-grid">
+                  <label class="form-label">
+                    Tema
+                    <input id="aiTopic" class="field" placeholder="Fracciones, funciones, derivadas" value="Ecuaciones de primer grado" />
+                  </label>
+                  <div class="grid gap-3">
+                    <label class="form-label">
+                      Nivel
+                      <select id="aiLevel" class="field">
+                        <option>Primaria</option>
+                        <option selected>Secundaria</option>
+                        <option>Ingreso universitario</option>
+                        <option>Universidad</option>
+                      </select>
+                    </label>
+                    <label class="form-label">
+                      Formato
+                      <select id="aiFormat" class="field">
+                        <option value="post" selected>Post cuadrado</option>
+                        <option value="story">Historia vertical</option>
+                        <option value="carousel">Carrusel</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="grid gap-3">
+                    <label class="form-label">
+                      Estilo
+                      <select id="aiTone" class="field">
+                        <option selected>Clase premium</option>
+                        <option>Tip rapido</option>
+                        <option>Desafio viral</option>
+                        <option>Explicacion paso a paso</option>
+                      </select>
+                    </label>
+                    <label class="form-label">
+                      Visual
+                      <select id="aiPalette" class="field">
+                        <option value="blueprint" selected>Blueprint</option>
+                        <option value="chalk">Pizarrón</option>
+                        <option value="sunset">Coral</option>
+                        <option value="noir">Noir</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="form-label">
+                    Objetivo
+                    <select id="aiGoal" class="field">
+                      <option selected>Conseguir consultas por WhatsApp</option>
+                      <option>Explicar un concepto</option>
+                      <option>Promocionar clases particulares</option>
+                      <option>Generar interaccion en historias</option>
                     </select>
                   </label>
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Formato
-                    <select id="aiFormat" class="field">
-                      <option value="post" selected>Post cuadrado</option>
-                      <option value="story">Historia vertical</option>
-                      <option value="carousel">Carrusel explicativo</option>
-                    </select>
+                  <label class="form-label">
+                    Extra
+                    <textarea id="aiExtra" rows="2" class="field" placeholder="Evaluación, ingreso, tarea, recuperatorio"></textarea>
                   </label>
-                </div>
-                <div class="grid gap-4 sm:grid-cols-2">
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Estilo
-                    <select id="aiTone" class="field">
-                      <option selected>Clase premium</option>
-                      <option>Tip rapido</option>
-                      <option>Desafio viral</option>
-                      <option>Explicacion paso a paso</option>
-                    </select>
-                  </label>
-                  <label class="grid gap-2 text-sm font-bold text-slate-600">
-                    Visual
-                    <select id="aiPalette" class="field">
-                      <option value="blueprint" selected>Blueprint moderno</option>
-                      <option value="chalk">Pizarron elegante</option>
-                      <option value="sunset">Coral energico</option>
-                      <option value="noir">Oscuro premium</option>
-                    </select>
-                  </label>
-                </div>
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Objetivo
-                  <select id="aiGoal" class="field">
-                    <option selected>Conseguir consultas por WhatsApp</option>
-                    <option>Explicar un concepto</option>
-                    <option>Promocionar clases particulares</option>
-                    <option>Generar interaccion en historias</option>
-                  </select>
-                </label>
-                <label class="grid gap-2 text-sm font-bold text-slate-600">
-                  Extra opcional
-                  <textarea id="aiExtra" rows="3" class="field" placeholder="Ej: mencionar evaluacion, ingreso, tarea, recuperatorio..."></textarea>
-                </label>
-                <button class="btn btn-primary w-full" type="submit">
-                  <i data-lucide="wand-sparkles" class="h-4 w-4"></i>
-                  Crear diseno completo
-                </button>
-                <button id="downloadCanvasBtn" class="btn btn-dark w-full" type="button">
-                  <i data-lucide="download" class="h-4 w-4"></i>
-                  Descargar PNG
-                </button>
-              </form>
+                  <button class="btn btn-accent btn-block mt-1" type="submit">
+                    <i data-lucide="wand-sparkles" class="h-4 w-4"></i>
+                    Generar
+                  </button>
+                  <button id="downloadCanvasBtn" class="btn btn-ghost btn-block" type="button">
+                    <i data-lucide="download" class="h-4 w-4"></i>
+                    Descargar PNG
+                  </button>
+                </form>
+              </div>
             </section>
 
-            <section class="card p-5">
-              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <section class="surface">
+              <div class="panel-head">
                 <div>
-                  <p class="text-xs font-extrabold uppercase text-brand">Preview profesional</p>
-                  <h3 class="mt-1 text-lg font-black">Contenido listo para publicar</h3>
+                  <span class="eyebrow">Preview</span>
+                  <h3 class="title-section mt-1">Canvas</h3>
                 </div>
-                <span id="aiCaptionBadge" class="rounded-md bg-blue-50 px-3 py-1 text-xs font-black text-brand">Post cuadrado</span>
+                <span id="aiCaptionBadge" class="badge badge-blue">Post cuadrado</span>
               </div>
-              <div class="canvas-stage mt-5">
-                <article id="socialCanvas" class="social-canvas canvas-grid p-8 md:p-10"></article>
+              <div class="panel-body">
+                <div class="canvas-stage">
+                  <article id="socialCanvas" class="social-canvas canvas-grid p-8 md:p-10"></article>
+                </div>
               </div>
-              <div class="mt-5 rounded-lg border border-line bg-slate-50 p-4">
-                <p class="text-sm font-black">Caption sugerido</p>
-                <p id="aiCaption" class="mt-2 text-sm leading-6 text-slate-600"></p>
+              <div class="divider"></div>
+              <div class="panel-body">
+                <span class="eyebrow">Caption sugerido</span>
+                <p id="aiCaption" class="mt-2 text-sm leading-6 text-muted"></p>
+                <div class="mt-4 grid gap-3 md:grid-cols-3" id="aiCopyBlocks"></div>
               </div>
-              <div class="mt-4 grid gap-3 md:grid-cols-3" id="aiCopyBlocks"></div>
             </section>
           </div>
         </section>
 
+        <!-- ==================== SISTEMA ==================== -->
         <section id="view-settings" class="view">
-          <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-            <section class="card p-5">
-              <h3 class="text-lg font-black">Sistema listo</h3>
-              <div class="mt-5 grid gap-3">
-                <div class="rounded-lg border border-line bg-slate-50 p-4">
-                  <p class="font-black">Persistencia</p>
-                  <p class="mt-1 text-sm text-slate-600">Actualmente los alumnos, packs y asistencias se guardan en este navegador.</p>
+          <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+            <section class="surface self-start">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Diagnóstico</span>
+                  <h3 class="title-section mt-1">Estado del sistema</h3>
                 </div>
-                <div class="rounded-lg border border-amber-200 bg-amber-50 p-4">
-                  <p class="font-black text-amber-900">Sincronizacion general</p>
-                  <p class="mt-1 text-sm text-amber-800">Los datos se guardan en una base compartida del servidor. Si entran al mismo link, ven la misma informacion.</p>
-                </div>
-                <div id="syncStatus" class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-600">Conectando con base compartida...</div>
-                <div class="rounded-lg border border-line bg-slate-50 p-4">
-                  <p class="font-black">QR y vouchers</p>
-                  <p class="mt-1 text-sm text-slate-600">El sistema genera tickets descargables e imprimibles por cada pack vendido.</p>
-                </div>
-                <div class="rounded-lg border border-line bg-slate-50 p-4">
-                  <p class="font-black">Escaneo</p>
-                  <p class="mt-1 text-sm text-slate-600">La cámara funciona en navegadores compatibles, idealmente Chrome o Edge.</p>
-                </div>
+                <span class="badge badge-green"><span class="dot dot-green"></span>Online</span>
+              </div>
+
+              <div class="data-row">
+                <span class="eyebrow">Persistencia</span>
+                <span id="statusPersistence" class="text-sm font-bold">Base compartida</span>
+              </div>
+              <div class="data-row">
+                <span class="eyebrow">Sincronización</span>
+                <span id="statusSync" class="text-sm font-bold">Conectando</span>
+              </div>
+              <div class="data-row">
+                <span class="eyebrow">Última actualización</span>
+                <span id="statusUpdated" class="mono text-sm font-bold">—</span>
+              </div>
+              <div class="data-row">
+                <span class="eyebrow">QR y vouchers</span>
+                <span class="text-sm font-bold">Operativo</span>
+              </div>
+              <div class="data-row">
+                <span class="eyebrow">Escáner</span>
+                <span id="statusScanner" class="text-sm font-bold">Compatible</span>
+              </div>
+
+              <div class="divider"></div>
+              <div class="panel-body">
+                <div id="syncStatus" class="result-slot">Conectando con base compartida...</div>
               </div>
             </section>
 
-            <section class="card p-5">
-              <h3 class="text-lg font-black">Mantenimiento</h3>
-              <div class="mt-5 grid gap-3">
-                <button id="clearDataBtn" class="btn w-full bg-red-50 text-red-700">
+            <section class="surface self-start">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Zona sensible</span>
+                  <h3 class="title-section mt-1">Mantenimiento</h3>
+                </div>
+              </div>
+              <div class="panel-body">
+                <p class="text-sm leading-6 text-muted">
+                  Esta acción borra alumnos, packs, asistencias y agenda de la base compartida. No se puede deshacer.
+                </p>
+                <button id="clearDataBtn" class="btn btn-danger btn-block mt-4">
                   <i data-lucide="trash-2" class="h-4 w-4"></i>
-                Borrar datos compartidos
+                  Borrar datos compartidos
                 </button>
               </div>
             </section>
           </div>
         </section>
+
       </div>
     </main>
   </div>
 
-  <nav class="fixed inset-x-3 bottom-3 z-40 rounded-lg border border-line bg-white/95 p-2 shadow-pop backdrop-blur lg:hidden">
-    <div class="grid grid-cols-6 gap-1">
-      <button class="mobile-nav-item active grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="dashboard">
-        <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
+  <!-- ==================== NAV MÓVIL ==================== -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-grid">
+      <button class="mobile-nav-item active" data-view-target="dashboard">
+        <i data-lucide="layout-dashboard"></i>
         Inicio
       </button>
-      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="students">
-        <i data-lucide="users" class="h-5 w-5"></i>
+      <button class="mobile-nav-item" data-view-target="students">
+        <i data-lucide="users"></i>
         Alumnos
       </button>
-      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="packs">
-        <i data-lucide="ticket" class="h-5 w-5"></i>
+      <button class="mobile-nav-item" data-view-target="packs">
+        <i data-lucide="ticket"></i>
         Packs
       </button>
-      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="calendar">
-        <i data-lucide="calendar-days" class="h-5 w-5"></i>
+      <button class="mobile-nav-item" data-view-target="calendar">
+        <i data-lucide="calendar-days"></i>
         Agenda
       </button>
-      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="scanner">
-        <i data-lucide="scan-qr-code" class="h-5 w-5"></i>
+      <button class="mobile-nav-item" data-view-target="scanner">
+        <i data-lucide="scan-line"></i>
         Scan
       </button>
-      <button class="mobile-nav-item grid place-items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-black text-slate-500" data-view-target="ai">
-        <i data-lucide="sparkles" class="h-5 w-5"></i>
-        Canva
+      <button class="mobile-nav-item" data-view-target="ai">
+        <i data-lucide="square-pen"></i>
+        Studio
       </button>
     </div>
   </nav>
 
-  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 p-4">
-    <div class="fade-in max-h-[92vh] w-full max-w-4xl overflow-auto rounded-lg bg-white shadow-pop">
-      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white/95 px-5 py-4 backdrop-blur">
+  <!-- ==================== MODAL PERFIL ==================== -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal-panel fade-in max-h-[92vh] max-w-4xl overflow-auto">
+      <div class="modal-head sticky top-0 z-10">
         <div>
-          <p class="text-xs font-extrabold uppercase text-brand">Perfil</p>
-          <h3 id="profileTitle" class="text-xl font-black"></h3>
+          <span class="eyebrow">Perfil</span>
+          <h3 id="profileTitle" class="title-page mt-1"></h3>
         </div>
-        <button data-close-modal="profileModal" class="btn btn-muted">
+        <button data-close-modal="profileModal" class="btn btn-ghost btn-icon" aria-label="Cerrar">
           <i data-lucide="x" class="h-4 w-4"></i>
-          Cerrar
         </button>
       </div>
-      <div id="profileBody" class="p-5"></div>
+      <div id="profileBody"></div>
     </div>
   </div>
 
-  <div id="voucherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 p-4">
-    <div class="fade-in w-full max-w-4xl rounded-lg bg-white p-5 shadow-pop">
-      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+  <!-- ==================== MODAL VOUCHER ==================== -->
+  <div id="voucherModal" class="modal-backdrop">
+    <div class="modal-panel fade-in max-h-[94vh] max-w-4xl overflow-auto">
+      <div class="modal-head">
         <div>
-          <p class="text-xs font-extrabold uppercase text-brand">Voucher generado</p>
-          <h3 class="mt-1 text-2xl font-black">Ticket digital listo</h3>
-          <p class="mt-2 text-sm text-slate-600">Descargalo, imprimilo o mandalo directo por WhatsApp al numero del alumno.</p>
-          <div class="mt-5 flex flex-wrap gap-2">
-            <button id="downloadVoucherBtn" class="btn btn-dark">
-              <i data-lucide="download" class="h-4 w-4"></i>
-              Descargar
+          <span class="eyebrow">Voucher generado</span>
+          <h3 class="title-page mt-1">Listo para enviar</h3>
+        </div>
+        <button data-close-modal="voucherModal" class="btn btn-ghost btn-icon" aria-label="Cerrar">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div class="min-w-0">
+            <img id="voucherImagePreview" alt="Voucher Matematiks" class="w-full border border-line" />
+            <p class="mt-2 text-center text-xs font-semibold text-faint">Esta es la imagen exacta que se descarga o se envía.</p>
+          </div>
+          <div class="grid content-start gap-2">
+            <button id="sendVoucherWhatsAppBtn" class="btn btn-teal btn-block">
+              <i data-lucide="message-circle" class="h-4 w-4"></i>
+              Enviar por WhatsApp
             </button>
-            <button id="printVoucherBtn" class="btn btn-primary">
+            <button id="downloadVoucherBtn" class="btn btn-primary btn-block">
+              <i data-lucide="download" class="h-4 w-4"></i>
+              Descargar PNG
+            </button>
+            <button id="printVoucherBtn" class="btn btn-ghost btn-block">
               <i data-lucide="printer" class="h-4 w-4"></i>
               Imprimir
             </button>
-            <button id="sendVoucherWhatsAppBtn" class="btn bg-emerald-50 text-emerald-700">
-              <i data-lucide="message-circle" class="h-4 w-4"></i>
-              Enviar foto por WhatsApp
-            </button>
-            <button data-close-modal="voucherModal" class="btn btn-muted">
-              <i data-lucide="x" class="h-4 w-4"></i>
-              Cerrar
-            </button>
+            <div class="divider my-2"></div>
+            <p class="text-xs leading-5 text-muted">
+              Al enviar por WhatsApp copiamos la imagen al portapapeles y abrimos el chat del alumno. Si el navegador no lo permite, se descarga la imagen para adjuntarla.
+            </p>
           </div>
-        </div>
-        <div class="min-w-0">
-          <div class="rounded-[28px] border border-slate-200 bg-slate-50 p-2 shadow-soft">
-            <img id="voucherImagePreview" alt="Voucher Matematiks" class="w-full rounded-[22px] bg-white" />
-          </div>
-          <p class="mt-3 text-center text-xs font-bold text-slate-500">Esta es la imagen exacta que se descarga o se envia.</p>
         </div>
       </div>
     </div>
@@ -1241,37 +2170,25 @@
     <div id="voucherCapture" class="ticket"></div>
   </div>
 
+  <!-- ==================== TOAST DE ESCANEO ==================== -->
   <div id="scanToast" class="scan-toast">
-    <div class="rounded-lg border border-emerald-200 bg-white p-6 shadow-pop">
-      <div class="flex items-start gap-4">
-        <div class="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
-          <i data-lucide="badge-check" class="h-8 w-8"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-          <p class="text-xs font-black uppercase text-emerald-700">Pase escaneado</p>
-          <h3 id="scanToastTitle" class="mt-1 text-2xl font-black">Bienvenida</h3>
-          <p id="scanToastText" class="mt-2 text-sm font-bold text-slate-600"></p>
-          <div class="mt-4 h-3 overflow-hidden rounded-full bg-slate-100">
-            <div id="scanToastBar" class="h-full rounded-full bg-emerald-500 transition-all duration-700" style="width: 0%"></div>
+    <div class="surface" style="border-left: 2px solid var(--green); box-shadow: 0 24px 64px rgba(8,10,13,0.28);">
+      <div class="panel-body">
+        <div class="flex items-start gap-3">
+          <i data-lucide="badge-check" class="h-5 w-5" style="color: var(--green)"></i>
+          <div class="min-w-0 flex-1">
+            <span class="eyebrow" style="color: var(--green)">Pase escaneado</span>
+            <h3 id="scanToastTitle" class="title-section mt-1">Bienvenida</h3>
+            <p id="scanToastText" class="mt-1 text-xs font-semibold text-muted"></p>
+            <div class="quant-track mt-3">
+              <div id="scanToastBar" class="quant-fill" style="width: 0%; background: var(--green); transition: width 600ms ease;"></div>
+            </div>
+            <p id="scanToastCounter" class="mono mt-2 text-xs font-bold"></p>
           </div>
-          <p id="scanToastCounter" class="mt-2 text-sm font-black text-slate-700"></p>
         </div>
       </div>
     </div>
   </div>
-
-  <template id="metricCardTemplate">
-    <article class="card stat-card p-5">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <p class="text-xs font-extrabold uppercase text-slate-500"></p>
-          <h3 class="mt-3 text-3xl font-black"></h3>
-          <p class="mt-2 text-sm text-slate-500"></p>
-        </div>
-        <span class="rounded-md px-2.5 py-1 text-xs font-black"></span>
-      </div>
-    </article>
-  </template>
 
   <script>
     const STORAGE_KEY = "matematiks-mini-erp-production-v1";
@@ -1282,7 +2199,7 @@
       packs: "Packs y vouchers",
       calendar: "Agenda",
       scanner: "Escáner",
-      ai: "Canva IA",
+      ai: "Studio",
       settings: "Sistema"
     };
 
@@ -1302,7 +2219,8 @@
       calendarCursor: new Date(),
       expandedPackGroup: 1,
       cloudUpdatedAt: null,
-      suppressPersist: false
+      suppressPersist: false,
+      bootComplete: false
     };
 
     function uid(prefix) {
@@ -1331,6 +2249,11 @@
 
     function formatDate(dateString, withTime = false) {
       return new Intl.DateTimeFormat("es-AR", withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }).format(parseAppDate(dateString));
+    }
+
+    // Fecha compacta para tablas densas: "30 ago" (fecha local, sin UTC).
+    function formatShortDate(dateString) {
+      return new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "short" }).format(parseAppDate(dateString));
     }
 
     function sanitize(value) {
@@ -1531,18 +2454,33 @@
             setSyncStatus("Offline: cambios guardados en este dispositivo.", "warning");
           });
       },
-      empty() {
-        const data = {
+      emptyData() {
+        return {
           students: [],
           schedules: [],
           packTemplates: defaultPackTemplates(),
           lastVoucherTransactionId: null
         };
+      },
+      empty() {
+        // Borrado explicito: si publica al servidor.
+        const data = this.emptyData();
         this.write(data);
         return data;
       },
       ensure() {
-        return this.read() || this.empty();
+        // Solo respaldo local. Antes esto publicaba una base VACIA al servidor
+        // apenas se abria la app en un navegador sin localStorage (dispositivo
+        // nuevo, incognito, cache borrada) y pisaba los datos compartidos.
+        const local = this.read();
+        if (local) return local;
+        const data = this.emptyData();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (error) {
+          console.error(error);
+        }
+        return data;
       }
     };
 
@@ -1601,24 +2539,42 @@
 
     function persistState() {
       if (state.suppressPersist) return;
-      storage.write({
+      const payload = {
         students: state.students,
         schedules: state.schedules,
         packTemplates: state.packTemplates,
         lastVoucherTransactionId: state.lastVoucherTransactionId
-      });
+      };
+      // Segunda red de seguridad: durante el arranque nunca publicamos una base
+      // vacia. Si la lectura remota falla (red, Blob caido), el render inicial
+      // ya no puede borrar los datos compartidos. Despues del boot, un estado
+      // vacio si es legitimo (el usuario borro todo) y se sincroniza normal.
+      if (!state.bootComplete && !hasBusinessData(payload)) return;
+      storage.write(payload);
     }
 
     function setSyncStatus(message, tone = "success") {
       const status = document.getElementById("syncStatus");
-      if (!status) return;
-      const styles = {
-        success: "rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800",
-        warning: "rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-800",
-        error: "rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800"
-      };
-      status.className = styles[tone] || styles.success;
-      status.textContent = message;
+      if (status) {
+        const styles = { success: "result-slot is-ok", warning: "result-slot is-warn", error: "result-slot is-error" };
+        status.className = styles[tone] || styles.success;
+        status.textContent = message;
+      }
+
+      // Panel técnico de la vista Sistema
+      const syncLabel = document.getElementById("statusSync");
+      if (syncLabel) {
+        syncLabel.textContent = tone === "success" ? "Conectada" : tone === "warning" ? "Offline" : "Con errores";
+        syncLabel.style.color = tone === "success" ? "var(--green)" : tone === "warning" ? "var(--amber)" : "var(--red)";
+      }
+
+      const updated = document.getElementById("statusUpdated");
+      if (updated) updated.textContent = state.cloudUpdatedAt ? formatDate(state.cloudUpdatedAt, true) : "—";
+
+      const dot = document.getElementById("sidebarStateDot");
+      const dotText = document.getElementById("sidebarStateText");
+      if (dot) dot.className = `dot ${tone === "success" ? "dot-green" : tone === "warning" ? "dot-amber" : "dot-red"}`;
+      if (dotText) dotText.textContent = tone === "success" ? "Base compartida" : tone === "warning" ? "Modo offline" : "Error de sync";
     }
 
     async function syncFromCloud({ render = true } = {}) {
@@ -1694,7 +2650,10 @@
     function setView(viewName) {
       document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
       document.getElementById(`view-${viewName}`).classList.add("active");
-      document.getElementById("pageTitle").textContent = titles[viewName] || "Matematiks";
+      const label = titles[viewName] || "Matematiks";
+      document.getElementById("pageTitle").textContent = label;
+      const crumb = document.getElementById("pageCrumb");
+      if (crumb) crumb.textContent = label;
       document.querySelectorAll("[data-view-target]").forEach((item) => item.classList.toggle("active", item.dataset.viewTarget === viewName));
       window.scrollTo({ top: 0, behavior: "smooth" });
       renderIcons();
@@ -1725,79 +2684,100 @@
 
     function renderMetrics() {
       const data = metrics();
-      const cards = [
-        ["Alumnos activos", data.activeStudents, "Con saldo disponible", "En curso", "bg-emerald-50 text-emerald-700"],
-        ["Clases disponibles", data.totalClasses, "Pendientes por dictar", "Saldo", "bg-cyan-50 text-cyan-700"],
-        ["Ganancias historicas", money.format(data.revenue), "Total de packs vendidos", "Total", "bg-blue-50 text-brand"],
-        ["Ganancias del mes", money.format(data.monthlyRevenue), "Ingresos del mes actual", "Mes", "bg-amber-50 text-amber-700"]
-      ];
-      const template = document.getElementById("metricCardTemplate");
-      const grid = document.getElementById("metricsGrid");
-      grid.innerHTML = "";
-      cards.forEach(([label, value, helper, badge, badgeClass]) => {
-        const node = template.content.cloneNode(true);
-        const paragraphs = node.querySelectorAll("p");
-        paragraphs[0].textContent = label;
-        node.querySelector("h3").textContent = value;
-        paragraphs[1].textContent = helper;
-        const badgeEl = node.querySelector("span");
-        badgeEl.textContent = badge;
-        badgeEl.className = `rounded-md px-2.5 py-1 text-xs font-black ${badgeClass}`;
-        grid.appendChild(node);
-      });
+      const monthLabel = formatMonthLabel(new Date());
+      document.getElementById("metricsGrid").innerHTML = `
+        <div class="kpi-block">
+          <div class="kpi-cell kpi-hero-cell">
+            <span class="eyebrow">Ganancias del mes</span>
+            <p class="kpi-hero mt-3">${money.format(data.monthlyRevenue)}</p>
+            <p class="mt-3 text-xs font-semibold text-muted">${sanitize(monthLabel)}</p>
+          </div>
+          <div class="kpi-cell">
+            <span class="eyebrow">Alumnos activos</span>
+            <p class="kpi mt-3">${String(data.activeStudents).padStart(2, "0")}</p>
+            <p class="mt-3 text-xs font-semibold text-muted">Con saldo disponible</p>
+          </div>
+          <div class="kpi-cell">
+            <span class="eyebrow">Clases disponibles</span>
+            <p class="kpi mt-3">${data.totalClasses}</p>
+            <p class="mt-3 text-xs font-semibold text-muted">Pendientes por dictar</p>
+          </div>
+          <div class="kpi-foot">
+            <span class="eyebrow">Facturación histórica</span>
+            <span class="kpi-sm">${money.format(data.revenue)}</span>
+          </div>
+        </div>
+      `;
     }
 
     function renderSidebarStats() {
       const data = metrics();
       document.getElementById("sidebarStats").innerHTML = `
-        <div class="flex items-center justify-between gap-3 text-white/75"><span>Alumnos</span><strong class="text-white">${data.activeStudents}</strong></div>
-        <div class="flex items-center justify-between gap-3 text-white/75"><span>Clases</span><strong class="text-white">${data.totalClasses}</strong></div>
-        <div class="flex items-center justify-between gap-3 text-white/75"><span>Mes</span><strong class="text-white">${money.format(data.monthlyRevenue)}</strong></div>
+        <div class="sb-stat"><span>Alumnos</span><strong>${String(data.activeStudents).padStart(2, "0")}</strong></div>
+        <div class="sb-stat"><span>Clases</span><strong>${data.totalClasses}</strong></div>
+        <div class="sb-stat"><span>Mes</span><strong>${money.format(data.monthlyRevenue)}</strong></div>
       `;
     }
 
     function renderTopStudents() {
-      const ranking = [...state.students].map((student) => ({ ...student, revenue: totalRevenue(student) })).sort((a, b) => b.revenue - a.revenue);
+      const target = document.getElementById("topStudents");
+      const ranking = [...state.students]
+        .map((student) => ({ ...student, revenue: totalRevenue(student) }))
+        .sort((a, b) => b.revenue - a.revenue);
+
       if (!ranking.length) {
-        document.getElementById("topStudents").innerHTML = `
-          <div class="rounded-lg border border-line bg-slate-50 p-6 text-center">
-            <p class="font-black text-slate-700">Todavia no hay ingresos registrados.</p>
-            <p class="mt-2 text-sm text-slate-500">Cargá el primer alumno y luego asignale un pack.</p>
-          </div>
-        `;
+        target.innerHTML = `<div class="empty-state">Todavía no hay ingresos registrados. Cargá un alumno y asignale un pack.</div>`;
         return;
       }
+
       const max = Math.max(...ranking.map((student) => student.revenue), 1);
-      document.getElementById("topStudents").innerHTML = ranking.map((student, index) => {
-        const width = Math.max(8, Math.round((student.revenue / max) * 100));
-        return `
-          <div class="rounded-lg border border-line bg-slate-50 p-4">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex min-w-0 items-center gap-3">
-                <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand text-sm font-black text-white">${index + 1}</div>
-                <div class="min-w-0">
-                  <p class="truncate font-black">${sanitize(student.fullName)}</p>
-                  <p class="text-sm text-slate-500">${student.packs.length} pack(s)</p>
-                </div>
+
+      target.innerHTML = `
+        <div class="row-head row-rank hidden lg:grid">
+          <span>#</span><span>Alumno</span><span>Packs</span><span>Últ. mov.</span><span class="text-right">Facturación</span>
+        </div>
+        ${ranking.map((student, index) => {
+          const width = Math.max(2, Math.round((student.revenue / max) * 100));
+          const last = currentPack(student);
+          const lastLabel = last ? formatShortDate(last.purchaseDate) : "—";
+          return `
+            <div class="row row-rank">
+              <span class="index-num">${String(index + 1).padStart(2, "0")}</span>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-bold">${sanitize(student.fullName)}</p>
+                <div class="quant-track mt-1.5"><div class="quant-fill" style="width:${width}%"></div></div>
               </div>
-              <p class="font-black text-brand">${money.format(student.revenue)}</p>
+              <span class="mono text-xs text-muted">${student.packs.length}</span>
+              <span class="mono text-xs uppercase text-muted">${sanitize(lastLabel)}</span>
+              <span class="mono text-right text-sm font-bold">${money.format(student.revenue)}</span>
             </div>
-            <div class="mt-3 h-2 rounded-full bg-white">
-              <div class="h-2 rounded-full bg-tealx" style="width:${width}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("")}
+      `;
     }
 
     function renderQuickInsights() {
       const noBalance = state.students.filter((student) => student.remainingClasses === 0).length;
       const avg = state.students.length ? Math.round(state.students.reduce((sum, student) => sum + student.remainingClasses, 0) / state.students.length) : 0;
       const top = [...state.students].sort((a, b) => totalRevenue(b) - totalRevenue(a))[0];
+      const totalStudents = state.students.length;
       document.getElementById("quickInsights").innerHTML = `
-        <div class="rounded-lg border border-line bg-slate-50 p-4"><p class="text-xs font-black uppercase text-slate-500">Sin saldo</p><p class="mt-2 text-2xl font-black">${noBalance}</p></div>
-        <div class="rounded-lg border border-line bg-slate-50 p-4"><p class="text-xs font-black uppercase text-slate-500">Promedio clases</p><p class="mt-2 text-2xl font-black">${avg}</p></div>
-        <div class="rounded-lg border border-line bg-slate-50 p-4"><p class="text-xs font-black uppercase text-slate-500">Cliente top</p><p class="mt-2 truncate text-lg font-black">${sanitize(top ? top.fullName : "Sin datos")}</p></div>
+        <div class="data-row">
+          <span class="eyebrow">Alumnos totales</span>
+          <span class="kpi-sm">${String(totalStudents).padStart(2, "0")}</span>
+        </div>
+        <div class="data-row">
+          <span class="eyebrow">Sin saldo</span>
+          <span class="kpi-sm ${noBalance ? "" : "text-faint"}" ${noBalance ? 'style="color: var(--red)"' : ""}>${String(noBalance).padStart(2, "0")}</span>
+        </div>
+        <div class="data-row">
+          <span class="eyebrow">Promedio de clases</span>
+          <span class="kpi-sm">${avg}</span>
+        </div>
+        <div class="data-row">
+          <span class="eyebrow">Cliente top</span>
+          <span class="truncate text-sm font-bold">${sanitize(top ? top.fullName : "Sin datos")}</span>
+        </div>
       `;
     }
 
@@ -1810,8 +2790,8 @@
         .map((student) => ({
           student,
           tone: "red",
-          title: student.remainingClasses === 0 ? "Sin clases disponibles" : "Ultima clase disponible",
-          detail: `Le quedan ${student.remainingClasses} clases.`
+          title: student.remainingClasses === 0 ? "Sin saldo" : "Última clase",
+          detail: `${student.remainingClasses} ${student.remainingClasses === 1 ? "clase disponible" : "clases disponibles"}`
         }));
 
       const inactivityAlerts = state.students
@@ -1819,39 +2799,40 @@
         .map((student) => ({
           student,
           tone: "yellow",
-          title: "Mas de 14 dias sin asistencia",
+          title: "Sin actividad",
           detail: lastAttendanceDate(student)
             ? `Ultima asistencia hace ${daysSinceLastAttendance(student)} dias.`
             : "Todavia no registra asistencias."
         }));
 
       const alerts = [...lowBalanceAlerts, ...inactivityAlerts];
+      const counter = document.getElementById("alertsCount");
+      if (counter) {
+        counter.textContent = String(alerts.length).padStart(2, "0");
+        counter.className = alerts.length ? "badge badge-red" : "badge";
+      }
+
       if (!alerts.length) {
-        target.innerHTML = `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500 lg:col-span-2">Sin alertas por ahora.</div>`;
+        target.innerHTML = `<div class="empty-state">Sin alertas por ahora.</div>`;
         return;
       }
 
       target.innerHTML = alerts.map(({ student, tone, title, detail }) => {
-        const styles = tone === "red"
-          ? "border-red-200 bg-red-50 text-red-800"
-          : "border-amber-200 bg-amber-50 text-amber-800";
         const reason = tone === "red"
           ? "Estas por quedarte sin saldo."
           : "Hace varios dias que no registramos asistencia.";
         return `
-          <article class="rounded-lg border p-4 ${styles}">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p class="text-xs font-black uppercase">${sanitize(title)}</p>
-                <h4 class="mt-1 text-lg font-black">${sanitize(student.fullName)}</h4>
-                <p class="mt-1 text-sm font-bold opacity-80">${sanitize(detail)}</p>
-              </div>
-              <a class="btn bg-white text-slate-800" href="${whatsappReminderLink(student, reason)}" target="_blank" rel="noreferrer">
-                <i data-lucide="message-circle" class="h-4 w-4"></i>
-                Enviar recordatorio
-              </a>
+          <div class="alert-row tone-${tone === "red" ? "red" : "amber"}">
+            <div class="min-w-0">
+              <span class="eyebrow" style="color: var(--${tone === "red" ? "red" : "amber"})">${sanitize(title)}</span>
+              <p class="mt-1 truncate text-sm font-bold">${sanitize(student.fullName)}</p>
+              <p class="mt-0.5 text-xs font-semibold text-muted">${sanitize(detail)}</p>
             </div>
-          </article>
+            <a class="btn btn-ghost btn-sm" href="${whatsappReminderLink(student, reason)}" target="_blank" rel="noreferrer">
+              <i data-lucide="message-circle" class="h-3.5 w-3.5"></i>
+              Recordatorio
+            </a>
+          </div>
         `;
       }).join("");
       renderIcons();
@@ -1883,35 +2864,28 @@
 
     function renderPackPriceBoards() {
       return PACK_TYPES.map((packType) => `
-        <section class="rounded-2xl border border-line bg-slate-50 p-4">
-          <div class="flex items-center justify-between gap-3">
+        <section class="tariff-group">
+          <div class="tariff-group-head">
             <div>
-              <p class="text-xs font-black uppercase text-brand">${packType.classCount} clase${packType.classCount === 1 ? "" : "s"}</p>
-              <h4 class="text-lg font-black">${sanitize(packType.label)}</h4>
+              <span class="eyebrow">${packType.classCount} clase${packType.classCount === 1 ? "" : "s"}</span>
+              <h4 class="title-section mt-1">${sanitize(packType.label)}</h4>
             </div>
-            <button class="btn btn-muted" type="button" data-toggle-pack-group="${packType.classCount}">
-              <i data-lucide="mouse-pointer-click" class="h-4 w-4"></i>
-              Usar
-            </button>
+            <button class="link-action" type="button" data-toggle-pack-group="${packType.classCount}">Usar</button>
           </div>
-          <div class="mt-4 grid gap-3">
-            ${PACK_LEVELS.map((level) => `
-              <div class="rounded-xl border border-line bg-white p-3">
-                <p class="text-sm font-black text-slate-700">${sanitize(level)}</p>
-                <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                  ${PACK_MODES.map((mode) => {
-                    const template = getPackTemplate(packType.classCount, level, mode);
-                    return `
-                      <label class="grid gap-2 text-xs font-black uppercase text-slate-500">
-                        ${sanitize(mode)}
-                        <input class="field" data-template-price="${template?.id || ""}" type="number" min="0" step="0.01" value="${Number(template?.amount || 0)}" />
-                      </label>
-                    `;
-                  }).join("")}
-                </div>
-              </div>
-            `).join("")}
-          </div>
+          ${PACK_LEVELS.map((level) => `
+            <div class="tariff-level">
+              <span class="eyebrow" style="color: var(--ink-2)">${sanitize(level)}</span>
+              ${PACK_MODES.map((mode) => {
+                const template = getPackTemplate(packType.classCount, level, mode);
+                return `
+                  <label class="tariff-line">
+                    <span class="text-xs font-semibold text-muted">${sanitize(mode)}</span>
+                    <input class="field" data-template-price="${template?.id || ""}" type="number" min="0" step="0.01" value="${Number(template?.amount || 0)}" />
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          `).join("")}
         </section>
       `).join("");
     }
@@ -1926,30 +2900,26 @@
         const isOpen = Number(state.expandedPackGroup) === packType.classCount;
         const activeInGroup = selected && Number(selected.classCount) === packType.classCount;
         return `
-          <div class="pack-macro ${activeInGroup ? "active" : ""}">
-            <button class="flex w-full items-center justify-between gap-3 p-3 text-left" type="button" data-toggle-pack-group="${packType.classCount}">
+          <div class="pack-macro ${activeInGroup ? "active" : ""}" style="margin-top:${packType.classCount === PACK_TYPES[0].classCount ? "0" : "-1px"}">
+            <button class="pack-macro-toggle" type="button" data-toggle-pack-group="${packType.classCount}">
               <span>
-                <span class="block font-black text-slate-900">${sanitize(packType.label)}</span>
-                <span class="mt-1 block text-xs font-bold text-slate-500">${templates.length} niveles disponibles</span>
+                <span class="block text-sm font-bold">${sanitize(packType.label)}</span>
+                <span class="eyebrow mt-1">${templates.length} variantes</span>
               </span>
-              <i data-lucide="${isOpen ? "chevron-up" : "chevron-down"}" class="h-4 w-4 text-slate-500"></i>
+              <i data-lucide="${isOpen ? "chevron-up" : "chevron-down"}" class="h-3.5 w-3.5 text-muted"></i>
             </button>
-            <div class="${isOpen ? "grid" : "hidden"} gap-2 border-t border-line bg-slate-50 p-2">
+            <div class="${isOpen ? "grid" : "hidden"} gap-3 border-t border-line p-3" style="background: var(--surface-2)">
               ${PACK_LEVELS.map((level) => {
                 const levelTemplates = templates.filter((template) => template.level === level);
                 return `
-                  <div class="rounded-xl border border-line bg-white p-2">
-                    <p class="px-1 pb-2 text-xs font-black uppercase text-slate-400">${sanitize(level)}</p>
-                    <div class="grid gap-2 sm:grid-cols-2">
-                      ${levelTemplates.map((template) => `
-                        <button class="pack-choice rounded-lg border border-line bg-white p-3 text-left text-sm font-black ${selected?.id === template.id ? "active" : ""}" type="button" data-select-template="${template.id}">
-                          <span class="flex items-center justify-between gap-3">
-                            <span>${sanitize(template.mode || "Individual")}</span>
-                            <span>${money.format(Number(template.amount || 0))}</span>
-                          </span>
-                        </button>
-                      `).join("")}
-                    </div>
+                  <div class="grid gap-1.5">
+                    <span class="eyebrow">${sanitize(level)}</span>
+                    ${levelTemplates.map((template) => `
+                      <button class="pack-choice ${selected?.id === template.id ? "active" : ""}" type="button" data-select-template="${template.id}">
+                        <span>${sanitize(template.mode || "Individual")}</span>
+                        <span class="pack-choice-price">${money.format(Number(template.amount || 0))}</span>
+                      </button>
+                    `).join("")}
                   </div>
                 `;
               }).join("")}
@@ -1967,8 +2937,10 @@
     function setPackFieldsEditable(isEditable) {
       document.getElementById("packClassCount").readOnly = true;
       document.getElementById("packAmount").readOnly = !isEditable;
-      document.getElementById("editPackSaleBtn").classList.toggle("btn-primary", isEditable);
-      document.getElementById("editPackSaleBtn").classList.toggle("btn-muted", !isEditable);
+      const editButton = document.getElementById("editPackSaleBtn");
+      editButton.style.color = isEditable ? "var(--ink)" : "var(--blue)";
+      editButton.style.borderColor = isEditable ? "var(--ink)" : "transparent";
+      editButton.title = isEditable ? "Volver al precio del tarifario" : "Editar precio de esta venta";
     }
 
     function applySelectedPackTemplate(lockFields = true) {
@@ -2075,18 +3047,18 @@
         const iso = inMonth ? `${year}-${String(month + 1).padStart(2, "0")}-${String(dayNumber).padStart(2, "0")}` : "";
         const items = inMonth ? state.schedules.filter((item) => item.date === iso).sort((a, b) => (a.time || "").localeCompare(b.time || "")) : [];
         return `
-          <div class="calendar-day ${iso === today ? "is-today" : ""} rounded-lg border border-line bg-white p-2 ${inMonth ? "" : "opacity-40"}">
+          <div class="calendar-day ${iso === today ? "is-today" : ""} ${inMonth ? "" : "is-outside"}">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-slate-500">${inMonth ? dayNumber : ""}</span>
-              ${items.length ? `<span class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-black text-brand">${items.length}</span>` : ""}
+              <span class="calendar-daynum">${inMonth ? String(dayNumber).padStart(2, "0") : ""}</span>
+              ${items.length ? `<span class="index-num">${items.length}</span>` : ""}
             </div>
-            <div class="mt-2 grid gap-1">
+            <div class="mt-1">
               ${items.slice(0, 3).map((item) => `
-                <button ${item.status === "completed" ? "" : `data-complete-schedule="${item.id}"`} class="truncate rounded-md px-2 py-1 text-left text-[11px] font-black ${item.status === "completed" ? "bg-emerald-50 text-emerald-700 line-through" : "bg-slate-100 text-slate-700"}">
-                  ${sanitize(item.time)} · ${sanitize(studentName(item.studentId))}
+                <button ${item.status === "completed" ? "" : `data-complete-schedule="${item.id}"`} class="cal-event ${item.status === "completed" ? "is-done" : ""}" title="${sanitize(item.time)} · ${sanitize(studentName(item.studentId))}">
+                  ${sanitize(item.time)} ${sanitize(studentName(item.studentId))}
                 </button>
               `).join("")}
-              ${items.length > 3 ? `<p class="text-[11px] font-bold text-slate-400">+${items.length - 3} mas</p>` : ""}
+              ${items.length > 3 ? `<p class="index-num mt-1">+${items.length - 3}</p>` : ""}
             </div>
           </div>
         `;
@@ -2109,21 +3081,19 @@
         .sort((a, b) => scheduleDateTime(a) - scheduleDateTime(b));
 
       target.innerHTML = monthItems.length ? monthItems.map((item) => `
-        <div class="rounded-lg border border-line bg-slate-50 p-4">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="font-black">${sanitize(studentName(item.studentId))}</p>
-              <p class="mt-1 text-sm text-slate-500">${formatDate(`${item.date}T${item.time || "00:00"}`, true)}</p>
-              <p class="mt-1 text-sm font-bold text-slate-600">${sanitize(item.topic || "Clase")}</p>
+        <div class="row" style="grid-template-columns: minmax(0,1fr) auto">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-bold">${sanitize(studentName(item.studentId))}</p>
+            <p class="mono mt-0.5 text-xs text-muted">${formatDate(`${item.date}T${item.time || "00:00"}`, true)}</p>
+            <p class="mt-0.5 truncate text-xs font-semibold text-muted">${sanitize(item.topic || "Clase")}</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              ${item.status !== "completed" ? `<button class="btn btn-ghost btn-sm" data-complete-schedule="${item.id}"><i data-lucide="check" class="h-3.5 w-3.5"></i>Dictada</button>` : ""}
+              <button class="btn btn-danger btn-sm btn-icon" data-delete-schedule="${item.id}" aria-label="Eliminar"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
             </div>
-            <span class="rounded-md px-2.5 py-2 text-xs font-black ${item.status === "completed" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-brand"}">${item.status === "completed" ? "Dictada" : "Programada"}</span>
           </div>
-          <div class="mt-3 flex flex-wrap gap-2">
-            ${item.status !== "completed" ? `<button class="btn btn-teal" data-complete-schedule="${item.id}"><i data-lucide="check" class="h-4 w-4"></i>Marcar dictada</button>` : ""}
-            <button class="btn bg-red-50 text-red-700" data-delete-schedule="${item.id}"><i data-lucide="trash-2" class="h-4 w-4"></i>Eliminar</button>
-          </div>
+          <span class="badge ${item.status === "completed" ? "badge-green" : "badge-blue"}">${item.status === "completed" ? "Dictada" : "Programada"}</span>
         </div>
-      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">No hay clases en este mes.</div>`;
+      `).join("") : `<div class="empty-state">No hay clases en este mes.</div>`;
     }
 
     function renderScheduleHistory() {
@@ -2131,19 +3101,19 @@
       if (!container) return;
       const sorted = [...state.schedules].sort((a, b) => scheduleDateTime(a) - scheduleDateTime(b)).slice(0, 12);
       container.innerHTML = sorted.length ? sorted.map((item) => `
-        <div class="grid gap-3 rounded-lg border border-line bg-slate-50 p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        <div class="row" style="grid-template-columns: minmax(0,1fr) auto">
           <div class="min-w-0">
-            <p class="font-black">${sanitize(studentName(item.studentId))}</p>
-            <p class="mt-1 text-sm text-slate-500">${formatDate(`${item.date}T${item.time || "00:00"}`, true)} · ${sanitize(item.topic || "Clase")}</p>
-            ${item.notes ? `<p class="mt-1 text-sm text-slate-500">${sanitize(item.notes)}</p>` : ""}
+            <p class="truncate text-sm font-bold">${sanitize(studentName(item.studentId))}</p>
+            <p class="mono mt-0.5 text-xs text-muted">${formatDate(`${item.date}T${item.time || "00:00"}`, true)} · ${sanitize(item.topic || "Clase")}</p>
+            ${item.notes ? `<p class="mt-0.5 truncate text-xs text-faint">${sanitize(item.notes)}</p>` : ""}
           </div>
-          <div class="flex flex-wrap gap-2">
-            <span class="rounded-md px-2.5 py-2 text-xs font-black ${item.status === "completed" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-brand"}">${item.status === "completed" ? "Dictada" : "Programada"}</span>
-            ${item.status !== "completed" ? `<button class="btn btn-teal" data-complete-schedule="${item.id}"><i data-lucide="check" class="h-4 w-4"></i>Dictada</button>` : ""}
-            <button class="btn bg-red-50 text-red-700" data-delete-schedule="${item.id}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge ${item.status === "completed" ? "badge-green" : "badge-blue"}">${item.status === "completed" ? "Dictada" : "Programada"}</span>
+            ${item.status !== "completed" ? `<button class="btn btn-ghost btn-sm" data-complete-schedule="${item.id}"><i data-lucide="check" class="h-3.5 w-3.5"></i>Dictada</button>` : ""}
+            <button class="btn btn-danger btn-sm btn-icon" data-delete-schedule="${item.id}" aria-label="Eliminar"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
           </div>
         </div>
-      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Todavia no hay clases programadas.</div>`;
+      `).join("") : `<div class="empty-state">Todavía no hay clases programadas.</div>`;
       renderIcons();
     }
 
@@ -2155,12 +3125,15 @@
         .filter((item) => item.status !== "completed" && scheduleDateTime(item) >= now)
         .sort((a, b) => scheduleDateTime(a) - scheduleDateTime(b))
         .slice(0, 4);
-      target.innerHTML = upcoming.length ? upcoming.map((item) => `
-        <div class="rounded-lg border border-line bg-slate-50 p-3">
-          <p class="font-black">${sanitize(studentName(item.studentId))}</p>
-          <p class="mt-1 text-sm text-slate-500">${formatDate(`${item.date}T${item.time || "00:00"}`, true)} · ${sanitize(item.topic || "Clase")}</p>
+      target.innerHTML = upcoming.length ? upcoming.map((item, index) => `
+        <div class="row" style="grid-template-columns: 24px minmax(0,1fr)">
+          <span class="index-num">${String(index + 1).padStart(2, "0")}</span>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-bold">${sanitize(studentName(item.studentId))}</p>
+            <p class="mono mt-0.5 truncate text-xs text-muted">${formatDate(`${item.date}T${item.time || "00:00"}`, true)} · ${sanitize(item.topic || "Clase")}</p>
+          </div>
         </div>
-      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Sin clases próximas cargadas.</div>`;
+      `).join("") : `<div class="empty-state">Sin clases próximas cargadas.</div>`;
     }
 
     function renderStudentsTable() {
@@ -2168,37 +3141,37 @@
       const filtered = state.students.filter((student) => `${student.fullName} ${student.email} ${student.phone}`.toLowerCase().includes(query));
       const container = document.getElementById("studentsTable");
       if (!filtered.length) {
-        container.innerHTML = `<div class="rounded-lg border border-line bg-slate-50 p-8 text-center font-bold text-slate-500">No hay alumnos para esa busqueda.</div>`;
+        container.innerHTML = `<div class="empty-state">No hay alumnos para esa búsqueda.</div>`;
         return;
       }
       container.innerHTML = `
-        <div class="hidden grid-cols-[1.15fr_1fr_0.75fr_0.7fr_1fr] gap-3 rounded-lg border border-line bg-slate-50 px-4 py-3 text-xs font-black uppercase text-slate-500 lg:grid">
-          <span>Alumno</span><span>Contacto</span><span>Pack</span><span>Saldo</span><span>Acciones</span>
+        <div class="row-head row-students hidden lg:grid">
+          <span>#</span><span>Alumno</span><span>Contacto</span><span>Pack</span><span>Saldo</span><span></span>
         </div>
-        <div class="mt-3 grid gap-3">
-          ${filtered.map((student) => {
-            const pack = currentPack(student);
-            return `
-              <article class="grid gap-3 rounded-lg border border-line bg-white p-4 lg:grid-cols-[1.15fr_1fr_0.75fr_0.7fr_1fr] lg:items-center">
-                <div class="min-w-0">
-                  <p class="font-black">${sanitize(student.fullName)}</p>
-                  <p class="mt-1 line-clamp-2 text-sm text-slate-500">${sanitize(student.notes || "Sin notas")}</p>
-                </div>
-                <div class="min-w-0 text-sm">
-                  <a class="block font-black text-brand" href="tel:${sanitize(student.phone)}">${sanitize(student.phone)}</a>
-                  <a class="mt-1 block truncate text-slate-500" href="mailto:${sanitize(student.email)}">${sanitize(student.email)}</a>
-                </div>
-                <div class="text-sm font-bold text-slate-600">${pack ? sanitize(pack.packLabel) : "Sin pack"}</div>
-                <div><span class="rounded-md bg-blue-50 px-2.5 py-1 text-sm font-black text-brand">${student.remainingClasses}</span></div>
-                <div class="flex flex-wrap gap-2">
-                  <button class="btn btn-dark" data-view-student="${student.id}"><i data-lucide="eye" class="h-4 w-4"></i>Perfil</button>
-                  <a class="btn bg-emerald-50 text-emerald-700" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer"><i data-lucide="message-circle" class="h-4 w-4"></i>WhatsApp</a>
-                  <button class="btn bg-red-50 text-red-700" data-delete-student="${student.id}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
-                </div>
-              </article>
-            `;
-          }).join("")}
-        </div>
+        ${filtered.map((student, index) => {
+          const pack = currentPack(student);
+          const balanceTone = student.remainingClasses === 0 ? "badge-red" : student.remainingClasses <= 1 ? "badge-amber" : "";
+          return `
+            <div class="row row-students">
+              <span class="index-num hidden lg:block">${String(index + 1).padStart(2, "0")}</span>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-bold">${sanitize(student.fullName)}</p>
+                <p class="mt-0.5 truncate text-xs text-faint">${sanitize(student.notes || "Sin notas")}</p>
+              </div>
+              <div class="min-w-0">
+                <a class="mono block truncate text-xs font-semibold" style="color: var(--blue)" href="tel:${sanitize(student.phone)}">${sanitize(student.phone)}</a>
+                <a class="block truncate text-xs text-muted" href="mailto:${sanitize(student.email)}">${sanitize(student.email)}</a>
+              </div>
+              <div class="truncate text-xs font-semibold text-muted">${pack ? sanitize(pack.packLabel) : "Sin pack"}</div>
+              <div><span class="badge ${balanceTone}">${student.remainingClasses}</span></div>
+              <div class="flex flex-wrap justify-end gap-1">
+                <button class="btn btn-ghost btn-sm" data-view-student="${student.id}"><i data-lucide="eye" class="h-3.5 w-3.5"></i>Perfil</button>
+                <a class="btn btn-ghost btn-sm btn-icon" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer" aria-label="WhatsApp"><i data-lucide="message-circle" class="h-3.5 w-3.5"></i></a>
+                <button class="btn btn-danger btn-sm btn-icon" data-delete-student="${student.id}" aria-label="Eliminar"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+              </div>
+            </div>
+          `;
+        }).join("")}
       `;
       renderIcons();
     }
@@ -2209,47 +3182,53 @@
         .sort((a, b) => new Date(b.date) - new Date(a.date))
         .slice(0, limit);
       document.getElementById(targetId).innerHTML = feed.length ? feed.map((item) => `
-        <div class="rounded-lg border border-line bg-slate-50 p-3">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="font-black">${sanitize(item.studentName)}</p>
-              <p class="mt-1 text-sm text-slate-500">${formatDate(item.date, true)}</p>
-            </div>
-            <button class="btn btn-muted min-h-0 px-2 py-1 text-xs" data-hide-attendance="${item.id}" type="button"><i data-lucide="eye-off" class="h-3.5 w-3.5"></i></button>
+        <div class="row" style="grid-template-columns: minmax(0,1fr) auto">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-bold">${sanitize(item.studentName)}</p>
+            <p class="mono mt-0.5 text-xs text-muted">${formatDate(item.date, true)}</p>
           </div>
+          <button class="btn btn-ghost btn-sm btn-icon" data-hide-attendance="${item.id}" type="button" aria-label="Ocultar"><i data-lucide="eye-off" class="h-3.5 w-3.5"></i></button>
         </div>
-      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Sin asistencias todavia.</div>`;
+      `).join("") : `<div class="empty-state">Sin asistencias todavía.</div>`;
       renderIcons();
     }
 
     function renderContactCards() {
       const cards = [...state.students].sort((a, b) => a.fullName.localeCompare(b.fullName, "es")).slice(0, 3);
       const markup = cards.map((student) => `
-        <div class="flex items-center justify-between gap-3 rounded-lg border border-line bg-slate-50 p-3">
+        <div class="row" style="grid-template-columns: minmax(0,1fr) auto">
           <div class="min-w-0">
-            <p class="truncate font-black">${sanitize(student.fullName)}</p>
-            <a href="tel:${sanitize(student.phone)}" class="text-sm font-bold text-brand">${sanitize(student.phone)}</a>
+            <p class="truncate text-sm font-bold">${sanitize(student.fullName)}</p>
+            <a href="tel:${sanitize(student.phone)}" class="mono text-xs font-semibold" style="color: var(--blue)">${sanitize(student.phone)}</a>
           </div>
-          <a class="btn bg-emerald-50 text-emerald-700" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer"><i data-lucide="message-circle" class="h-4 w-4"></i></a>
+          <a class="btn btn-ghost btn-sm btn-icon" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer" aria-label="WhatsApp"><i data-lucide="message-circle" class="h-3.5 w-3.5"></i></a>
         </div>
       `).join("");
-      document.getElementById("contactCardsCompact").innerHTML = markup || `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Sin alumnos.</div>`;
+      document.getElementById("contactCardsCompact").innerHTML = markup || `<div class="empty-state">Sin alumnos.</div>`;
       renderIcons();
     }
 
     function renderPacksHistory() {
       const packs = visiblePacks().sort((a, b) => dateValue(b.purchaseDate) - dateValue(a.purchaseDate));
-      document.getElementById("packsHistory").innerHTML = packs.length ? packs.map((pack) => `
-        <div class="grid gap-3 rounded-lg border border-line bg-slate-50 p-4 md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:items-center">
-          <div class="min-w-0">
-            <p class="font-black">${sanitize(pack.studentName)}</p>
-            <p class="mt-1 text-sm text-slate-500">${sanitize(pack.packLabel)} · ${formatDate(pack.purchaseDate)}</p>
-          </div>
-          <p class="font-black text-brand">${money.format(pack.amount)}</p>
-          <button class="btn btn-muted" data-open-voucher="${pack.id}"><i data-lucide="qr-code" class="h-4 w-4"></i>QR</button>
-          <button class="btn btn-muted" data-hide-pack="${pack.id}" type="button"><i data-lucide="eye-off" class="h-4 w-4"></i>Ocultar</button>
+      document.getElementById("packsHistory").innerHTML = packs.length ? `
+        <div class="row-head row-packs hidden lg:grid">
+          <span>Alumno / pack</span><span>Fecha</span><span class="text-right">Monto</span><span></span>
         </div>
-      `).join("") : `<div class="rounded-lg border border-line bg-slate-50 p-4 text-sm font-bold text-slate-500">Sin packs cargados.</div>`;
+        ${packs.map((pack) => `
+          <div class="row row-packs">
+            <div class="min-w-0">
+              <p class="truncate text-sm font-bold">${sanitize(pack.studentName)}</p>
+              <p class="truncate text-xs font-semibold text-muted">${sanitize(pack.packLabel)}</p>
+            </div>
+            <p class="mono text-xs uppercase text-muted">${formatShortDate(pack.purchaseDate)}</p>
+            <p class="mono text-right text-sm font-bold">${money.format(pack.amount)}</p>
+            <div class="flex justify-end gap-1">
+              <button class="btn btn-ghost btn-sm btn-icon" data-open-voucher="${pack.id}" aria-label="Ver voucher" title="Ver voucher"><i data-lucide="qr-code" class="h-3.5 w-3.5"></i></button>
+              <button class="btn btn-ghost btn-sm btn-icon" data-hide-pack="${pack.id}" type="button" aria-label="Ocultar" title="Ocultar del historial"><i data-lucide="eye-off" class="h-3.5 w-3.5"></i></button>
+            </div>
+          </div>
+        `).join("")}
+      ` : `<div class="empty-state">Sin packs cargados.</div>`;
       renderIcons();
     }
 
@@ -2259,61 +3238,74 @@
       const student = transactionId ? state.students.find((item) => item.packs.some((pack) => pack.id === transactionId)) : state.students[0];
       const pack = transactionId ? student?.packs.find((item) => item.id === transactionId) : (student ? currentPack(student) : null);
       if (!student || !pack) {
-        target.innerHTML = `<div class="p-5 text-sm font-bold text-slate-500">Cargá un pack para generar un voucher.</div>`;
+        target.innerHTML = `<div class="ticket-main" style="min-height:180px; justify-content:center"><p class="ticket-subtitle">Cargá un pack para generar un voucher</p></div>`;
         return;
       }
       target.innerHTML = `
         <div class="ticket-horizontal">
-          <div class="ticket-hero flex flex-col p-5 text-white">
-            <div class="relative z-10 flex items-start justify-between gap-3">
+          <div class="ticket-main">
+            <div class="flex items-start justify-between gap-4">
               <div class="min-w-0">
-                <p class="ticket-micro text-[10px] font-black uppercase text-white/60">Matematiks Clases · Access Pass</p>
-                <h4 class="mt-2 text-3xl font-black leading-none">Voucher académico</h4>
-                <p class="mt-2 text-sm font-bold text-white/78">Control de asistencia y saldo de clases</p>
+                <p class="ticket-eyebrow">
+                  <span>Matematiks Clases</span>
+                  <span class="sep">|</span>
+                  <span>Access Pass</span>
+                </p>
+                <h4 class="ticket-title">Voucher académico</h4>
+                <p class="ticket-subtitle">Control de asistencia y saldo de clases</p>
               </div>
-              <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-xl font-black ring-1 ring-white/20">M</div>
+              <div class="ticket-mark">M</div>
             </div>
 
-            <div class="relative z-10 mt-4 grid gap-2">
-              <div class="rounded-2xl bg-white/12 p-3 ring-1 ring-white/20">
-                <p class="ticket-micro text-[10px] font-black uppercase text-white/55">Plan contratado</p>
-                <p class="ticket-plan-title mt-1 text-base font-black">${sanitize(pack.packLabel)}</p>
+            <div class="ticket-plan">
+              <span class="ticket-plan-label">Plan contratado</span>
+              <p class="ticket-plan-title">${sanitize(pack.packLabel)}</p>
+            </div>
+
+            <div class="ticket-grid ticket-grid-2">
+              <div class="ticket-cell">
+                <span class="ticket-cell-label">Alumno</span>
+                <span class="ticket-cell-value">${sanitize(student.fullName)}</span>
               </div>
-              <div class="grid grid-cols-2 gap-2 text-slate-950">
-                <div class="ticket-chip ticket-main-chip rounded-2xl p-3">
-                  <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Alumno</span>
-                  <strong class="mt-1 block truncate text-sm">${sanitize(student.fullName)}</strong>
-                </div>
-                <div class="ticket-chip ticket-main-chip rounded-2xl p-3">
-                  <span class="ticket-micro text-[10px] font-black uppercase text-slate-400">Modalidad</span>
-                  <strong class="mt-1 block truncate text-sm">${sanitize(pack.mode || "Individual")}</strong>
-                </div>
+              <div class="ticket-cell">
+                <span class="ticket-cell-label">Modalidad</span>
+                <span class="ticket-cell-value">${sanitize(pack.mode || "Individual")}</span>
               </div>
             </div>
 
-            <div class="ticket-cut relative z-10 mt-auto grid grid-cols-4 gap-2 pt-3 text-slate-950">
-              <div class="ticket-chip ticket-meta-chip rounded-2xl p-3"><span class="ticket-micro block text-[9px] font-black uppercase text-slate-400">Clases</span><strong class="mt-1 block text-base">${pack.classCount}</strong></div>
-              <div class="ticket-chip ticket-meta-chip rounded-2xl p-3"><span class="ticket-micro block text-[9px] font-black uppercase text-slate-400">Nivel</span><strong class="mt-1 block text-sm">${sanitize(pack.level || "General")}</strong></div>
-              <div class="ticket-chip ticket-meta-chip rounded-2xl p-3"><span class="ticket-micro block text-[9px] font-black uppercase text-slate-400">Monto</span><strong class="mt-1 block text-sm">${money.format(pack.amount)}</strong></div>
-              <div class="ticket-chip ticket-meta-chip rounded-2xl p-3"><span class="ticket-micro block text-[9px] font-black uppercase text-slate-400">Fecha</span><strong class="mt-1 block text-sm">${formatDate(pack.purchaseDate)}</strong></div>
+            <div class="ticket-grid ticket-grid-4">
+              <div class="ticket-cell">
+                <span class="ticket-cell-label">Clases</span>
+                <span class="ticket-cell-value">${pack.classCount}</span>
+              </div>
+              <div class="ticket-cell">
+                <span class="ticket-cell-label">Nivel</span>
+                <span class="ticket-cell-value">${sanitize(pack.level || "General")}</span>
+              </div>
+              <div class="ticket-cell">
+                <span class="ticket-cell-label">Monto</span>
+                <span class="ticket-cell-value">${money.format(pack.amount)}</span>
+              </div>
+              <div class="ticket-cell">
+                <span class="ticket-cell-label">Fecha</span>
+                <span class="ticket-cell-value">${formatDate(pack.purchaseDate)}</span>
+              </div>
             </div>
           </div>
 
-          <div class="ticket-qr-panel ticket-body flex flex-col items-center justify-center p-5 text-center">
-            <div class="rounded-[22px] bg-white p-2.5 shadow-soft ring-1 ring-blue-100">
-              <div id="${targetId}Qr" class="mx-auto grid min-h-[128px] w-[128px] place-items-center rounded-2xl border border-line bg-white p-2"></div>
-            </div>
-            <p class="ticket-micro mt-3 text-[10px] font-black uppercase text-slate-400">QR asistencia</p>
-            <p class="ticket-micro mt-2 max-w-[150px] break-all text-[9px] font-bold leading-4 text-slate-500">${sanitize(pack.id)}</p>
-            <p class="mt-3 rounded-2xl bg-slate-900 px-3 py-2 text-[11px] font-black text-white">Presentar al iniciar</p>
+          <div class="ticket-qr-panel">
+            <span class="ticket-qr-label">QR asistencia</span>
+            <div class="ticket-qr-box"><div id="${targetId}Qr"></div></div>
+            <p class="ticket-code">${sanitize(pack.id)}</p>
+            <p class="ticket-stamp">Presentar al iniciar</p>
           </div>
         </div>
       `;
       new QRCode(document.getElementById(`${targetId}Qr`), {
         text: pack.voucherCode,
-        width: 108,
-        height: 108,
-        colorDark: "#10225f",
+        width: 116,
+        height: 116,
+        colorDark: "#080A0D",
         colorLight: "#ffffff"
       });
     }
@@ -2323,56 +3315,68 @@
       if (!student) return;
       document.getElementById("profileTitle").textContent = student.fullName;
       document.getElementById("profileBody").innerHTML = `
-        <div class="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <div class="rounded-lg border border-line bg-slate-50 p-4">
-            <p class="text-xs font-black uppercase text-slate-500">Contacto</p>
-            <div class="mt-4 grid gap-3 text-sm">
-              <p><strong>ID:</strong> ${sanitize(student.id)}</p>
-              <p><strong>Telefono:</strong> <a class="text-brand font-black" href="tel:${sanitize(student.phone)}">${sanitize(student.phone)}</a></p>
-              <p><strong>Email:</strong> ${sanitize(student.email)}</p>
-              <p><strong>Saldo:</strong> ${student.remainingClasses} clases</p>
-              <p><strong>Total:</strong> ${money.format(totalRevenue(student))}</p>
-            </div>
-            <div class="mt-4 grid gap-2">
-              <a class="btn btn-primary" href="tel:${sanitize(student.phone)}"><i data-lucide="phone" class="h-4 w-4"></i>Llamar</a>
-              <a class="btn bg-emerald-50 text-emerald-700" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer"><i data-lucide="message-circle" class="h-4 w-4"></i>WhatsApp</a>
+        <div class="grid lg:grid-cols-[300px_minmax(0,1fr)]">
+
+          <div class="border-b border-line lg:border-b-0 lg:border-r">
+            <div class="data-row"><span class="eyebrow">ID</span><span class="mono text-xs font-bold">${sanitize(student.id)}</span></div>
+            <div class="data-row"><span class="eyebrow">Teléfono</span><a class="mono text-xs font-bold" style="color: var(--blue)" href="tel:${sanitize(student.phone)}">${sanitize(student.phone)}</a></div>
+            <div class="data-row"><span class="eyebrow">Email</span><span class="truncate text-xs font-semibold">${sanitize(student.email)}</span></div>
+            <div class="data-row"><span class="eyebrow">Saldo</span><span class="kpi-sm">${student.remainingClasses}</span></div>
+            <div class="data-row"><span class="eyebrow">Facturación</span><span class="kpi-sm">${money.format(totalRevenue(student))}</span></div>
+            <div class="panel-body grid gap-2">
+              <a class="btn btn-ghost btn-block" href="tel:${sanitize(student.phone)}"><i data-lucide="phone" class="h-4 w-4"></i>Llamar</a>
+              <a class="btn btn-teal btn-block" href="${whatsappLink(student.phone)}" target="_blank" rel="noreferrer"><i data-lucide="message-circle" class="h-4 w-4"></i>WhatsApp</a>
             </div>
           </div>
-          <div class="grid gap-4">
-            <div class="rounded-lg border border-line bg-white p-4">
-              <p class="text-xs font-black uppercase text-slate-500">Notas</p>
-              <p class="mt-3 text-sm text-slate-600">${sanitize(student.notes || "Sin notas.")}</p>
+
+          <div>
+            <div class="panel-body">
+              <span class="eyebrow">Notas</span>
+              <p class="mt-2 text-sm leading-6 text-muted">${sanitize(student.notes || "Sin notas.")}</p>
             </div>
-            <div class="rounded-lg border border-line bg-white p-4">
-              <p class="font-black">Packs</p>
-              <div class="mt-3 grid gap-2">${student.packs.filter((pack) => !pack.hidden).map((pack) => `<div class="rounded-lg bg-slate-50 p-3 text-sm"><strong>${sanitize(pack.packLabel)}</strong> · ${money.format(pack.amount)} · ${formatDate(pack.purchaseDate)}</div>`).join("") || "Sin packs visibles"}</div>
-            </div>
-            <div class="rounded-lg border border-line bg-white p-4">
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p class="font-black">Ajuste manual de clases</p>
-                  <p class="mt-1 text-sm text-slate-500">Suma o resta clases sin vender un pack.</p>
+
+            <div class="divider"></div>
+            <div class="panel-head"><h4 class="title-section">Packs</h4></div>
+            ${student.packs.filter((pack) => !pack.hidden).map((pack) => `
+              <div class="row" style="grid-template-columns: minmax(0,1fr) auto">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-bold">${sanitize(pack.packLabel)}</p>
+                  <p class="mono mt-0.5 text-xs uppercase text-muted">${formatDate(pack.purchaseDate)}</p>
                 </div>
-                <span class="rounded-lg bg-blue-50 px-3 py-2 text-sm font-black text-brand">Saldo: ${student.remainingClasses}</span>
+                <span class="mono text-sm font-bold">${money.format(pack.amount)}</span>
               </div>
-              <form class="mt-4 grid gap-3 sm:grid-cols-[120px_minmax(0,1fr)_auto]" data-adjust-student="${student.id}">
+            `).join("") || `<div class="empty-state">Sin packs visibles.</div>`}
+
+            <div class="divider"></div>
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Corrección</span>
+                <h4 class="title-section mt-1">Ajuste manual de clases</h4>
+              </div>
+              <span class="badge badge-blue">Saldo ${student.remainingClasses}</span>
+            </div>
+            <div class="panel-body">
+              <form class="grid gap-2 sm:grid-cols-[110px_minmax(0,1fr)_auto]" data-adjust-student="${student.id}">
                 <input name="delta" class="field" type="number" step="1" placeholder="+2 / -1" required />
-                <input name="reason" class="field" placeholder="Motivo: recupero, error de carga, promo..." required />
-                <button class="btn btn-dark" type="submit"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i>Ajustar</button>
+                <input name="reason" class="field" placeholder="Motivo: recupero, error de carga, promo" required />
+                <button class="btn btn-primary" type="submit"><i data-lucide="check" class="h-4 w-4"></i>Aplicar</button>
               </form>
-              <div class="mt-3 grid gap-2">
-                ${studentAdjustments(student).slice(0, 6).map((item) => `
-                  <div class="rounded-lg bg-slate-50 p-3 text-sm">
-                    <strong class="${item.delta >= 0 ? "text-emerald-700" : "text-red-700"}">${item.delta >= 0 ? "+" : ""}${item.delta} clase${Math.abs(item.delta) === 1 ? "" : "s"}</strong>
-                    <span class="text-slate-500"> · ${sanitize(item.reason)} · ${formatDate(item.date, true)}</span>
-                  </div>
-                `).join("") || `<div class="rounded-lg bg-slate-50 p-3 text-sm font-bold text-slate-500">Sin ajustes manuales.</div>`}
+            </div>
+            ${studentAdjustments(student).slice(0, 6).map((item) => `
+              <div class="row" style="grid-template-columns: 64px minmax(0,1fr) auto">
+                <span class="mono text-sm font-bold" style="color: var(--${item.delta >= 0 ? "green" : "red"})">${item.delta >= 0 ? "+" : ""}${item.delta}</span>
+                <span class="truncate text-xs font-semibold text-muted">${sanitize(item.reason)}</span>
+                <span class="mono text-xs text-faint">${formatDate(item.date, true)}</span>
               </div>
-            </div>
-            <div class="rounded-lg border border-line bg-white p-4">
-              <p class="font-black">Asistencias</p>
-              <div class="mt-3 grid gap-2">${student.attendance.filter((entry) => !entry.hidden).map((entry) => `<div class="rounded-lg bg-slate-50 p-3 text-sm">${formatDate(entry.date, true)}</div>`).join("") || "Sin asistencias visibles"}</div>
-            </div>
+            `).join("") || `<div class="empty-state">Sin ajustes manuales.</div>`}
+
+            <div class="divider"></div>
+            <div class="panel-head"><h4 class="title-section">Asistencias</h4></div>
+            ${student.attendance.filter((entry) => !entry.hidden).map((entry) => `
+              <div class="row" style="grid-template-columns: minmax(0,1fr)">
+                <span class="mono text-xs text-muted">${formatDate(entry.date, true)}</span>
+              </div>
+            `).join("") || `<div class="empty-state">Sin asistencias visibles.</div>`}
           </div>
         </div>
       `;
@@ -2518,7 +3522,7 @@
         "Ordena la informacion y escribe una estrategia antes de calcular.",
         "Resuelve una parte por vez y verifica con el camino inverso."
       ];
-      const mainTitle = tone === "Desafio viral" ? `Â¿Podes resolver ${topic} sin trabarte?` : `${topic} sin miedo`;
+      const mainTitle = tone === "Desafio viral" ? `¿Podés resolver ${topic} sin trabarte?` : `${topic} sin miedo`;
       const subtitle = extra
         ? `${extra}. Una guia clara para practicar con metodo y llegar al resultado con confianza.`
         : `Una guia clara para ${level.toLowerCase()} con pasos simples, errores comunes y una forma de revisar tu resultado.`;
@@ -2542,7 +3546,7 @@
 
       if (format === "carousel") {
         canvas.innerHTML = `
-          <div class="math-watermark">âˆ‘</div>
+          <div class="math-watermark">∑</div>
           <div class="relative z-10 flex min-h-[640px] flex-col">
             <div class="flex items-center justify-between text-xs font-black uppercase text-white/68">
               <span>Matematiks Clases</span>
@@ -2566,7 +3570,7 @@
         `;
       } else {
         canvas.innerHTML = `
-          <div class="math-watermark">${format === "story" ? "Ï€" : "âˆš"}</div>
+          <div class="math-watermark">${format === "story" ? "π" : "√"}</div>
           <div class="relative z-10 flex min-h-[500px] flex-col ${format === "story" ? "min-h-[570px]" : "md:min-h-[680px]"}">
             <div class="flex items-center justify-between gap-3 text-xs font-black uppercase text-white/68"><span>Matematiks Clases</span><span>${sanitize(level)}</span></div>
             <div class="${format === "story" ? "mt-16" : "mt-14"}">
@@ -2588,9 +3592,9 @@
         ["Historia", `Primero entendemos ${topic.toLowerCase()}, despues practicamos con ejercicios guiados.`],
         ["CTA", cta]
       ].map(([label, text]) => `
-        <div class="rounded-lg border border-line bg-white p-4">
-          <p class="text-xs font-black uppercase text-slate-500">${label}</p>
-          <p class="mt-2 text-sm font-bold text-slate-700">${sanitize(text)}</p>
+        <div class="surface-flat p-3">
+          <span class="eyebrow">${label}</span>
+          <p class="mt-2 text-xs font-semibold leading-5">${sanitize(text)}</p>
         </div>
       `).join("");
     }
@@ -2719,12 +3723,12 @@
       const code = input.value.trim();
       const student = findStudentByScan(code);
       if (!code || !student) {
-        result.className = "mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700";
+        result.className = "result-slot is-error mt-4";
         result.textContent = "Error: no se encontro alumno o voucher asociado.";
         return;
       }
       if (student.remainingClasses <= 0) {
-        result.className = "mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700";
+        result.className = "result-slot is-error mt-4";
         result.textContent = "Error: el alumno no tiene clases disponibles.";
         return;
       }
@@ -2734,7 +3738,7 @@
       student.attendance.unshift({ id: uid("ATT"), transactionId, date: new Date().toISOString() });
       input.value = "";
       refreshUI();
-      result.className = "mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-700";
+      result.className = "result-slot is-ok mt-4";
       result.textContent = `Clase descontada. Quedan ${student.remainingClasses} clases para ${student.fullName}.`;
       showScanSuccess(student);
     }
@@ -2850,12 +3854,9 @@
 
     function setScannerStatus(text, tone) {
       const el = document.getElementById("scannerStatus");
-      const tones = {
-        neutral: "mt-4 text-sm font-bold text-slate-500",
-        success: "mt-4 text-sm font-bold text-emerald-700",
-        error: "mt-4 text-sm font-bold text-red-700"
-      };
-      el.className = tones[tone] || tones.neutral;
+      const colors = { neutral: "var(--muted)", success: "var(--green)", error: "var(--red)" };
+      el.className = "mt-4 text-xs font-semibold";
+      el.style.color = colors[tone] || colors.neutral;
       el.textContent = text;
     }
 
@@ -2911,21 +3912,61 @@
       });
     }
 
-    function drawInfoBox(ctx, label, value, x, y, width, height) {
+    /* --- Primitivas de dibujo del voucher (negro / angular / 90 grados) --- */
+
+    const VOUCHER_SANS = "Manrope, Arial, sans-serif";
+    const VOUCHER_MONO = "'IBM Plex Mono', 'Courier New', monospace";
+
+    // Tracking manual: no dependemos de ctx.letterSpacing (soporte irregular).
+    function drawTracked(ctx, text, x, y, font, color, tracking = 0, align = "left") {
       ctx.save();
-      ctx.shadowColor = "rgba(15, 23, 42, 0.10)";
-      ctx.shadowBlur = 18;
-      ctx.shadowOffsetY = 8;
-      roundedRect(ctx, x, y, width, height, 26);
-      ctx.fillStyle = "rgba(255,255,255,0.94)";
-      ctx.fill();
-      ctx.shadowColor = "transparent";
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      drawTextFit(ctx, label.toUpperCase(), x + 24, y + 18, width - 48, "800 20px Courier New", "#94a3b8");
-      drawTextFit(ctx, value, x + 24, y + 50, width - 48, "900 28px Manrope, Arial, sans-serif", "#020617");
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left";
+      const chars = String(text || "").split("");
+      const width = chars.reduce((sum, char) => sum + ctx.measureText(char).width + tracking, 0) - (chars.length ? tracking : 0);
+      let cursor = align === "center" ? x - width / 2 : align === "right" ? x - width : x;
+      chars.forEach((char) => {
+        ctx.fillText(char, cursor, y);
+        cursor += ctx.measureText(char).width + tracking;
+      });
       ctx.restore();
+      return width;
+    }
+
+    // Ajusta el texto al ancho disponible reduciendo cuerpo antes de recortar.
+    function drawFitted(ctx, text, x, y, maxWidth, weight, size, family, color, align = "left", minSize = 11) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.textBaseline = "alphabetic";
+      ctx.textAlign = align;
+      let fontSize = size;
+      ctx.font = `${weight} ${fontSize}px ${family}`;
+      let output = String(text || "");
+      while (ctx.measureText(output).width > maxWidth && fontSize > minSize) {
+        fontSize -= 1;
+        ctx.font = `${weight} ${fontSize}px ${family}`;
+      }
+      while (ctx.measureText(output).width > maxWidth && output.length > 3) {
+        output = `${output.slice(0, -2)}…`;
+      }
+      ctx.fillText(output, x, y);
+      ctx.restore();
+    }
+
+    // Celda de dato: rectángulo de 1px, label arriba, valor abajo.
+    // Las líneas de base se calculan desde los bordes, así el texto nunca se corta.
+    function drawVoucherCell(ctx, label, value, x, y, width, height) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+      ctx.restore();
+
+      const padX = 16;
+      drawTracked(ctx, String(label).toUpperCase(), x + padX, y + 26, `500 10px ${VOUCHER_MONO}`, "rgba(255,255,255,0.42)", 1.6);
+      drawFitted(ctx, value, x + padX, y + height - 22, width - padX * 2, 700, 22, VOUCHER_SANS, "#FFFFFF");
     }
 
     function createQrCanvas(text, size = 250) {
@@ -2939,14 +3980,23 @@
           text,
           width: size,
           height: size,
-          colorDark: "#10225f",
+          colorDark: "#080A0D",
           colorLight: "#ffffff",
           correctLevel: QRCode.CorrectLevel.H
         });
-        requestAnimationFrame(() => {
+        // No dependemos de requestAnimationFrame: en una pestaña en segundo plano
+        // no se dispara y la generacion del voucher quedaba colgada.
+        let attempts = 0;
+        const pick = () => {
           const qr = holder.querySelector("canvas") || holder.querySelector("img");
-          resolve({ qr, cleanup: () => holder.remove() });
-        });
+          if (qr || attempts >= 20) {
+            resolve({ qr, cleanup: () => holder.remove() });
+            return;
+          }
+          attempts += 1;
+          window.setTimeout(pick, 16);
+        };
+        pick();
       });
     }
 
@@ -2954,104 +4004,131 @@
       const { student, pack } = findVoucherContext(transactionId);
       if (!student || !pack) throw new Error("No hay voucher para generar.");
 
+      // Esperamos las tipografías: si no, el canvas mide con la fuente de fallback
+      // y el texto queda desalineado respecto de las cajas.
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (error) { /* seguimos con fallback */ }
+      }
+
+      const W = 1200;
+      const H = 630;
+      const SPLIT = 860;          // corte entre bloque principal y panel QR
+      const PAD = 56;
+      const LEFT_RIGHT = SPLIT - PAD;
+      const HAIRLINE = "rgba(255,255,255,0.16)";
+
       const canvas = document.createElement("canvas");
-      canvas.width = 1200;
-      canvas.height = 675;
+      canvas.width = W;
+      canvas.height = H;
       const ctx = canvas.getContext("2d");
-      const { qr, cleanup } = await createQrCanvas(pack.voucherCode, 280);
+      const { qr, cleanup } = await createQrCanvas(pack.voucherCode, 320);
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      roundedRect(ctx, 0, 0, canvas.width, canvas.height, 44);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
+      // --- Fondo negro ---
+      ctx.fillStyle = "#080A0D";
+      ctx.fillRect(0, 0, W, H);
+
+      // --- Retícula cartesiana casi subliminal (identidad de marca) ---
       ctx.save();
-      roundedRect(ctx, 0, 0, canvas.width, canvas.height, 44);
-      ctx.clip();
-
-      const hero = ctx.createLinearGradient(0, 0, 820, 675);
-      hero.addColorStop(0, "#020617");
-      hero.addColorStop(0.58, "#0f172a");
-      hero.addColorStop(1, "#1d4ed8");
-      ctx.fillStyle = hero;
-      ctx.fillRect(0, 0, 790, 675);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(790, 0, 410, 675);
-
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.strokeStyle = "rgba(255,255,255,0.028)";
       ctx.lineWidth = 1;
-      for (let x = 0; x < 790; x += 34) {
+      for (let x = 40; x < W; x += 40) {
         ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, 675);
+        ctx.moveTo(x + 0.5, 0);
+        ctx.lineTo(x + 0.5, H);
         ctx.stroke();
       }
-      for (let y = 0; y < 675; y += 34) {
+      for (let y = 40; y < H; y += 40) {
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(790, y);
+        ctx.moveTo(0, y + 0.5);
+        ctx.lineTo(W, y + 0.5);
         ctx.stroke();
       }
-
-      ctx.fillStyle = "rgba(255,255,255,0.07)";
-      ctx.font = "900 250px Manrope, Arial, sans-serif";
-      ctx.fillText("M", 560, 435);
-
-      drawTextFit(ctx, "MATEMATIKS CLASES · ACCESS PASS", 54, 54, 550, "900 25px Courier New", "rgba(255,255,255,0.64)");
-      drawTextFit(ctx, "Voucher academico", 54, 98, 560, "900 56px Manrope, Arial, sans-serif", "#ffffff");
-      drawTextFit(ctx, "Control de asistencia y saldo de clases", 54, 170, 610, "800 27px Manrope, Arial, sans-serif", "rgba(255,255,255,0.84)");
-
-      roundedRect(ctx, 640, 46, 88, 88, 28);
-      ctx.fillStyle = "rgba(255,255,255,0.12)";
-      ctx.fill();
-      drawTextFit(ctx, "M", 684, 64, 60, "900 48px Manrope, Arial, sans-serif", "#ffffff", "center");
-
-      drawTextFit(ctx, "PLAN CONTRATADO", 54, 252, 330, "900 21px Courier New", "rgba(255,255,255,0.58)");
-      drawWrappedText(ctx, pack.packLabel, 54, 292, 670, 38, 2, "900 34px Manrope, Arial, sans-serif", "#ffffff");
-
-      drawInfoBox(ctx, "Alumno", student.fullName, 54, 402, 320, 104);
-      drawInfoBox(ctx, "Modalidad", pack.mode || "Individual", 404, 402, 320, 104);
-      drawInfoBox(ctx, "Clases", String(pack.classCount), 54, 532, 150, 92);
-      drawInfoBox(ctx, "Nivel", pack.level || "General", 226, 532, 190, 92);
-      drawInfoBox(ctx, "Monto", money.format(pack.amount), 438, 532, 286, 92);
-
-      ctx.strokeStyle = "rgba(15,23,42,0.16)";
-      ctx.setLineDash([12, 12]);
-      ctx.beginPath();
-      ctx.moveTo(790, 44);
-      ctx.lineTo(790, 631);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      drawTextFit(ctx, "VALIDACION QR", 995, 62, 250, "900 24px Courier New", "#94a3b8", "center");
-      roundedRect(ctx, 890, 112, 210, 48, 24);
-      ctx.fillStyle = "#0f172a";
-      ctx.fill();
-      drawTextFit(ctx, formatDate(pack.purchaseDate), 995, 124, 180, "900 22px Manrope, Arial, sans-serif", "#ffffff", "center");
-
-      roundedRect(ctx, 884, 190, 222, 222, 28);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(36,88,211,0.18)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.drawImage(qr, 900, 206, 190, 190);
-
-      drawTextFit(ctx, "QR ASISTENCIA", 995, 440, 260, "900 22px Courier New", "#94a3b8", "center");
-      drawTextFit(ctx, pack.id, 995, 480, 270, "900 21px Courier New", "#334155", "center");
-      roundedRect(ctx, 860, 544, 270, 58, 29);
-      ctx.fillStyle = "#0f172a";
-      ctx.fill();
-      drawTextFit(ctx, "Presentar al iniciar", 995, 560, 230, "900 23px Manrope, Arial, sans-serif", "#ffffff", "center");
-
       ctx.restore();
-      roundedRect(ctx, 1, 1, canvas.width - 2, canvas.height - 2, 44);
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.18)";
-      ctx.lineWidth = 2;
+
+      // --- Marco y división vertical ---
+      ctx.strokeStyle = HAIRLINE;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+      ctx.beginPath();
+      ctx.moveTo(SPLIT + 0.5, 0);
+      ctx.lineTo(SPLIT + 0.5, H);
       ctx.stroke();
+
+      // ================= BLOQUE PRINCIPAL =================
+
+      drawTracked(ctx, "MATEMATIKS CLASES", PAD, 74, `500 12px ${VOUCHER_MONO}`, "rgba(255,255,255,0.5)", 3.2);
+      drawTracked(ctx, "|", PAD + 250, 74, `500 12px ${VOUCHER_MONO}`, "rgba(255,255,255,0.25)", 0);
+      drawTracked(ctx, "ACCESS PASS", PAD + 274, 74, `500 12px ${VOUCHER_MONO}`, "rgba(255,255,255,0.5)", 3.2);
+
+      drawFitted(ctx, "VOUCHER ACADÉMICO", PAD, 148, LEFT_RIGHT - PAD - 90, 800, 52, VOUCHER_SANS, "#FFFFFF");
+      drawTracked(ctx, "CONTROL DE ASISTENCIA Y SALDO DE CLASES", PAD, 180, `400 12px ${VOUCHER_MONO}`, "rgba(255,255,255,0.45)", 1.8);
+
+      // Monograma
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(LEFT_RIGHT - 56 + 0.5, 56.5, 56, 56);
+      drawFitted(ctx, "M", LEFT_RIGHT - 28, 102, 48, 800, 26, VOUCHER_SANS, "#FFFFFF", "center");
+
+      // Plan contratado
+      drawTracked(ctx, "PLAN CONTRATADO", PAD, 254, `500 11px ${VOUCHER_MONO}`, "rgba(255,255,255,0.45)", 2.2);
+      drawFitted(ctx, String(pack.packLabel || "").toUpperCase(), PAD, 292, LEFT_RIGHT - PAD, 700, 28, VOUCHER_SANS, "#FFFFFF");
+
+      ctx.strokeStyle = HAIRLINE;
+      ctx.beginPath();
+      ctx.moveTo(PAD, 320.5);
+      ctx.lineTo(LEFT_RIGHT, 320.5);
+      ctx.stroke();
+
+      // Fila 1: alumno / modalidad
+      const gap = 12;
+      const wideW = (LEFT_RIGHT - PAD - gap) / 2;
+      drawVoucherCell(ctx, "Alumno", student.fullName, PAD, 352, wideW, 92);
+      drawVoucherCell(ctx, "Modalidad", pack.mode || "Individual", PAD + wideW + gap, 352, wideW, 92);
+
+      // Fila 2: clases / nivel / monto / fecha
+      const cellW = (LEFT_RIGHT - PAD - gap * 3) / 4;
+      const metaY = 460;
+      [
+        ["Clases", String(pack.classCount)],
+        ["Nivel", pack.level || "General"],
+        ["Monto", money.format(pack.amount)],
+        ["Fecha", formatDate(pack.purchaseDate)]
+      ].forEach(([label, value], index) => {
+        drawVoucherCell(ctx, label, value, PAD + index * (cellW + gap), metaY, cellW, 88);
+      });
+
+      // ================= PANEL QR =================
+
+      const panelCenter = SPLIT + (W - SPLIT) / 2;
+
+      drawTracked(ctx, "QR ASISTENCIA", panelCenter, 118, `500 11px ${VOUCHER_MONO}`, "rgba(255,255,255,0.45)", 2.2, "center");
+
+      const qrBox = 212;
+      const qrBoxX = panelCenter - qrBox / 2;
+      const qrBoxY = 150;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(qrBoxX, qrBoxY, qrBox, qrBox);
+      ctx.drawImage(qr, qrBoxX + 16, qrBoxY + 16, qrBox - 32, qrBox - 32);
+
+      ctx.strokeStyle = HAIRLINE;
+      ctx.beginPath();
+      ctx.moveTo(SPLIT + 44, 404.5);
+      ctx.lineTo(W - 44, 404.5);
+      ctx.stroke();
+
+      drawTracked(ctx, pack.id, panelCenter, 434, `500 12px ${VOUCHER_MONO}`, "rgba(255,255,255,0.62)", 1.4, "center");
+
+      const stampW = W - SPLIT - 88;
+      const stampX = SPLIT + 44;
+      const stampY = 482;
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(stampX + 0.5, stampY + 0.5, stampW, 48);
+      drawTracked(ctx, "PRESENTAR AL INICIAR", panelCenter, stampY + 30, `500 11px ${VOUCHER_MONO}`, "#FFFFFF", 2.2, "center");
+
       cleanup();
       return canvas;
     }
-
     function downloadVoucher() {
       captureVoucherCanvas().then((canvas) => {
         const link = document.createElement("a");
@@ -3278,6 +4355,9 @@
       refreshUI();
       const initialView = location.hash?.replace("#", "");
       setView(titles[initialView] ? initialView : "dashboard");
+      // A partir de aca el estado ya refleja lo que hay en la base compartida:
+      // recien ahora un guardado vacio puede ser una accion real del usuario.
+      state.bootComplete = true;
       window.addEventListener("focus", () => syncFromCloud());
       window.setInterval(() => syncFromCloud(), 15000);
     }

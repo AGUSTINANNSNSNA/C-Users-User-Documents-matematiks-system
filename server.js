@@ -337,8 +337,21 @@ async function serveIndex(res) {
     }
     readDataStore().then((data) => {
       const injected = `<script>window.__MATEMATIKS_SHARED_STATE__ = ${JSON.stringify(data)};</script>\n`;
+      // Tolerante a LF/CRLF y a la indentacion: si el marcador cambia, el estado
+      // igual se inyecta antes de </head> en lugar de perderse en silencio.
+      const marker = /<script>\s*\r?\n\s*const STORAGE_KEY/;
+      let output;
+      if (marker.test(html)) {
+        output = html.replace(marker, (match) => `${injected}${match}`);
+      } else if (html.includes("</head>")) {
+        console.warn("Marcador de inyeccion no encontrado: se inyecta el estado antes de </head>.");
+        output = html.replace("</head>", `${injected}</head>`);
+      } else {
+        console.error("No se pudo inyectar el estado compartido en index.html.");
+        output = html;
+      }
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(html.replace("<script>\n    const STORAGE_KEY", `${injected}<script>\n    const STORAGE_KEY`));
+      res.end(output);
     }).catch((dataError) => {
       console.error(dataError);
       res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
