@@ -1227,8 +1227,11 @@
             </button>
           </div>
         </div>
-        <div class="flex min-w-0 justify-center">
-          <div id="voucherModalPreview" class="ticket"></div>
+        <div class="min-w-0">
+          <div class="rounded-[28px] border border-slate-200 bg-slate-50 p-2 shadow-soft">
+            <img id="voucherImagePreview" alt="Voucher Matematiks" class="w-full rounded-[22px] bg-white" />
+          </div>
+          <p class="mt-3 text-center text-xs font-bold text-slate-500">Esta es la imagen exacta que se descarga o se envia.</p>
         </div>
       </div>
     </div>
@@ -1339,8 +1342,18 @@
         .replace(/'/g, "&#39;");
     }
 
+    function normalizeWhatsAppPhone(phone) {
+      let digits = String(phone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (digits.startsWith("0")) digits = digits.slice(1);
+      if (digits.startsWith("54")) return digits;
+      if (digits.length === 10 || digits.length === 11) return `549${digits.replace(/^15/, "")}`;
+      return digits;
+    }
+
     function whatsappLink(phone) {
-      return `https://wa.me/${phone.replace(/\D/g, "")}`;
+      return `https://wa.me/${normalizeWhatsAppPhone(phone)}`;
     }
 
     const PACK_LEVELS = ["Primaria", "Secundaria", "Universitario"];
@@ -2242,6 +2255,7 @@
 
     function renderVoucherCard(targetId, transactionId = null) {
       const target = document.getElementById(targetId);
+      if (!target) return;
       const student = transactionId ? state.students.find((item) => item.packs.some((pack) => pack.id === transactionId)) : state.students[0];
       const pack = transactionId ? student?.packs.find((item) => item.id === transactionId) : (student ? currentPack(student) : null);
       if (!student || !pack) {
@@ -2371,6 +2385,7 @@
       renderVoucherCard("voucherCapture", transactionId);
       renderVoucherCard("voucherModalPreview", transactionId);
       renderVoucherCard("voucherPreviewSlot", transactionId);
+      refreshVoucherImagePreview(transactionId);
       openModal("voucherModal");
       persistState();
     }
@@ -2844,20 +2859,197 @@
       el.textContent = text;
     }
 
-    async function captureVoucherCanvas() {
-      const node = document.getElementById("voucherCapture");
-      if (!node || !node.innerHTML.trim()) {
-        renderVoucherCard("voucherCapture", state.lastVoucherTransactionId);
+    function roundedRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function drawTextFit(ctx, text, x, y, maxWidth, font, color, align = "left") {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = "top";
+      const cleanText = String(text || "");
+      let output = cleanText;
+      while (ctx.measureText(output).width > maxWidth && output.length > 3) {
+        output = `${output.slice(0, -2)}…`;
       }
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const target = document.getElementById("voucherCapture");
-      return html2canvas(target, {
-        backgroundColor: null,
-        scale: 2,
-        width: target.scrollWidth,
-        height: target.scrollHeight,
-        windowWidth: 900
+      ctx.fillText(output, x, y);
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines, font, color) {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      words.forEach((word) => {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+          return;
+        }
+        if (line) lines.push(line);
+        line = word;
       });
+      if (line) lines.push(line);
+      lines.slice(0, maxLines).forEach((item, index) => {
+        let output = item;
+        if (index === maxLines - 1 && lines.length > maxLines) {
+          while (ctx.measureText(`${output}…`).width > maxWidth && output.length > 2) output = output.slice(0, -1);
+          output = `${output}…`;
+        }
+        ctx.fillText(output, x, y + index * lineHeight);
+      });
+    }
+
+    function drawInfoBox(ctx, label, value, x, y, width, height) {
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.10)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      roundedRect(ctx, x, y, width, height, 26);
+      ctx.fillStyle = "rgba(255,255,255,0.94)";
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      drawTextFit(ctx, label.toUpperCase(), x + 24, y + 18, width - 48, "800 20px Courier New", "#94a3b8");
+      drawTextFit(ctx, value, x + 24, y + 50, width - 48, "900 28px Manrope, Arial, sans-serif", "#020617");
+      ctx.restore();
+    }
+
+    function createQrCanvas(text, size = 250) {
+      return new Promise((resolve) => {
+        const holder = document.createElement("div");
+        holder.style.position = "fixed";
+        holder.style.left = "-10000px";
+        holder.style.top = "0";
+        document.body.appendChild(holder);
+        new QRCode(holder, {
+          text,
+          width: size,
+          height: size,
+          colorDark: "#10225f",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        requestAnimationFrame(() => {
+          const qr = holder.querySelector("canvas") || holder.querySelector("img");
+          resolve({ qr, cleanup: () => holder.remove() });
+        });
+      });
+    }
+
+    async function captureVoucherCanvas(transactionId = state.lastVoucherTransactionId) {
+      const { student, pack } = findVoucherContext(transactionId);
+      if (!student || !pack) throw new Error("No hay voucher para generar.");
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 675;
+      const ctx = canvas.getContext("2d");
+      const { qr, cleanup } = await createQrCanvas(pack.voucherCode, 280);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      roundedRect(ctx, 0, 0, canvas.width, canvas.height, 44);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.save();
+      roundedRect(ctx, 0, 0, canvas.width, canvas.height, 44);
+      ctx.clip();
+
+      const hero = ctx.createLinearGradient(0, 0, 820, 675);
+      hero.addColorStop(0, "#020617");
+      hero.addColorStop(0.58, "#0f172a");
+      hero.addColorStop(1, "#1d4ed8");
+      ctx.fillStyle = hero;
+      ctx.fillRect(0, 0, 790, 675);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(790, 0, 410, 675);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 790; x += 34) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 675);
+        ctx.stroke();
+      }
+      for (let y = 0; y < 675; y += 34) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(790, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.07)";
+      ctx.font = "900 250px Manrope, Arial, sans-serif";
+      ctx.fillText("M", 560, 435);
+
+      drawTextFit(ctx, "MATEMATIKS CLASES · ACCESS PASS", 54, 54, 550, "900 25px Courier New", "rgba(255,255,255,0.64)");
+      drawTextFit(ctx, "Voucher academico", 54, 98, 560, "900 56px Manrope, Arial, sans-serif", "#ffffff");
+      drawTextFit(ctx, "Control de asistencia y saldo de clases", 54, 170, 610, "800 27px Manrope, Arial, sans-serif", "rgba(255,255,255,0.84)");
+
+      roundedRect(ctx, 640, 46, 88, 88, 28);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fill();
+      drawTextFit(ctx, "M", 684, 64, 60, "900 48px Manrope, Arial, sans-serif", "#ffffff", "center");
+
+      drawTextFit(ctx, "PLAN CONTRATADO", 54, 252, 330, "900 21px Courier New", "rgba(255,255,255,0.58)");
+      drawWrappedText(ctx, pack.packLabel, 54, 292, 670, 38, 2, "900 34px Manrope, Arial, sans-serif", "#ffffff");
+
+      drawInfoBox(ctx, "Alumno", student.fullName, 54, 402, 320, 104);
+      drawInfoBox(ctx, "Modalidad", pack.mode || "Individual", 404, 402, 320, 104);
+      drawInfoBox(ctx, "Clases", String(pack.classCount), 54, 532, 150, 92);
+      drawInfoBox(ctx, "Nivel", pack.level || "General", 226, 532, 190, 92);
+      drawInfoBox(ctx, "Monto", money.format(pack.amount), 438, 532, 286, 92);
+
+      ctx.strokeStyle = "rgba(15,23,42,0.16)";
+      ctx.setLineDash([12, 12]);
+      ctx.beginPath();
+      ctx.moveTo(790, 44);
+      ctx.lineTo(790, 631);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawTextFit(ctx, "VALIDACION QR", 995, 62, 250, "900 24px Courier New", "#94a3b8", "center");
+      roundedRect(ctx, 890, 112, 210, 48, 24);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+      drawTextFit(ctx, formatDate(pack.purchaseDate), 995, 124, 180, "900 22px Manrope, Arial, sans-serif", "#ffffff", "center");
+
+      roundedRect(ctx, 884, 190, 222, 222, 28);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(36,88,211,0.18)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.drawImage(qr, 900, 206, 190, 190);
+
+      drawTextFit(ctx, "QR ASISTENCIA", 995, 440, 260, "900 22px Courier New", "#94a3b8", "center");
+      drawTextFit(ctx, pack.id, 995, 480, 270, "900 21px Courier New", "#334155", "center");
+      roundedRect(ctx, 860, 544, 270, 58, 29);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+      drawTextFit(ctx, "Presentar al iniciar", 995, 560, 230, "900 23px Manrope, Arial, sans-serif", "#ffffff", "center");
+
+      ctx.restore();
+      roundedRect(ctx, 1, 1, canvas.width - 2, canvas.height - 2, 44);
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.18)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      cleanup();
+      return canvas;
     }
 
     function downloadVoucher() {
@@ -2883,6 +3075,21 @@
       };
     }
 
+    async function refreshVoucherImagePreview(transactionId = state.lastVoucherTransactionId) {
+      const image = document.getElementById("voucherImagePreview");
+      if (!image) return;
+      image.removeAttribute("src");
+      image.alt = "Generando voucher Matematiks";
+      try {
+        const canvas = await captureVoucherCanvas(transactionId);
+        image.src = canvas.toDataURL("image/png");
+        image.alt = "Voucher Matematiks listo para enviar";
+      } catch (error) {
+        console.error(error);
+        image.alt = "No se pudo previsualizar el voucher";
+      }
+    }
+
     function downloadDataUrl(filename, dataUrl) {
       const link = document.createElement("a");
       link.download = filename;
@@ -2890,6 +3097,19 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
+    }
+
+    async function copyVoucherImageToClipboard(file) {
+      if (!navigator.clipboard || typeof ClipboardItem === "undefined") return false;
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({ [file.type]: file })
+        ]);
+        return true;
+      } catch (error) {
+        console.warn("No se pudo copiar la imagen al portapapeles.", error);
+        return false;
+      }
     }
 
     async function sendVoucherWhatsApp() {
@@ -2905,6 +3125,12 @@
         button.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i> Preparando...`;
         renderIcons();
         const { file, dataUrl } = await buildVoucherImageFile();
+        const copied = await copyVoucherImageToClipboard(file);
+        if (copied) {
+          window.open(link, "_blank", "noopener,noreferrer");
+          alert("Listo: copiamos la imagen del voucher y abrimos el WhatsApp del alumno. En el chat, pegala y enviala.");
+          return;
+        }
         const shareData = {
           title: "Voucher Matematiks Clases",
           text: "Te envio el voucher de Matematiks Clases.",
@@ -2912,11 +3138,12 @@
         };
         if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
           await navigator.share(shareData);
+          window.open(link, "_blank", "noopener,noreferrer");
           return;
         }
         downloadDataUrl(file.name, dataUrl);
         window.open(link, "_blank", "noopener,noreferrer");
-        alert("Tu navegador no permite adjuntar la foto automaticamente. Descargue la imagen y abrimos WhatsApp para que la adjuntes.");
+        alert("Tu navegador no permite adjuntar la foto automaticamente. Descargamos la imagen y abrimos el WhatsApp del alumno para que la adjuntes.");
       } catch (error) {
         console.error(error);
         window.open(link, "_blank", "noopener,noreferrer");
