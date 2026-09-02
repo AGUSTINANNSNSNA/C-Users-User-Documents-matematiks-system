@@ -355,6 +355,17 @@
       .row-rank > *:nth-child(5) { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
     }
 
+    /* Vouchers dentro del perfil del alumno */
+    .row-voucher {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--s-3);
+    }
+
+    @media (max-width: 767px) {
+      .row-voucher { grid-template-columns: minmax(0, 1fr) auto; }
+      .row-voucher > *:last-child { grid-column: 1 / -1; justify-content: flex-start; }
+    }
+
     /* Historial de vouchers: una operación = una fila */
     .row-packs {
       gap: var(--s-2);
@@ -1119,7 +1130,7 @@
 
     .ticket-title {
       margin: 14px 0 0;
-      font-size: 30px;
+      font-size: 34px;
       font-weight: 800;
       line-height: 0.98;
       letter-spacing: -0.02em;
@@ -1413,7 +1424,7 @@
       .ticket { width: 100%; }
       .ticket-horizontal { grid-template-columns: 1fr; min-height: 0; }
       .ticket-main { padding: 16px; }
-      .ticket-title { font-size: 24px; }
+      .ticket-title { font-size: 28px; }
       .ticket-plan { margin-top: 18px; }
       .ticket-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ticket-qr-panel { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.16); padding: 16px; }
@@ -2220,7 +2231,8 @@
       expandedPackGroup: 1,
       cloudUpdatedAt: null,
       suppressPersist: false,
-      bootComplete: false
+      bootComplete: false,
+      voucherImage: null
     };
 
     function uid(prefix) {
@@ -2427,11 +2439,18 @@
       return { student, pack };
     }
 
+    // Texto del voucher, reutilizado tanto por el link de wa.me como por el
+    // menu de compartir del sistema (que manda la imagen junto al mensaje).
+    function voucherShareMessage(transactionId = state.lastVoucherTransactionId) {
+      const { student, pack } = findVoucherContext(transactionId);
+      if (!student || !pack) return "";
+      return `Hola ${student.fullName}! Te enviamos tu voucher de Matematiks Clases.\n\n${pack.packLabel}\nClases contratadas: ${pack.classCount}\nNivel: ${pack.level || "General"}\nModalidad: ${pack.mode || "Individual"}\nCodigo de asistencia: ${pack.voucherCode}\n\nPresentalo al iniciar cada clase para registrar asistencia.`;
+    }
+
     function voucherWhatsAppLink(transactionId = state.lastVoucherTransactionId) {
       const { student, pack } = findVoucherContext(transactionId);
       if (!student || !pack) return null;
-      const message = `Hola ${student.fullName}! Te enviamos tu voucher de Matematiks Clases.\n\n${pack.packLabel}\nClases contratadas: ${pack.classCount}\nNivel: ${pack.level || "General"}\nModalidad: ${pack.mode || "Individual"}\nCodigo de asistencia: ${pack.voucherCode}\n\nPresentalo al iniciar cada clase para registrar asistencia.`;
-      return `${whatsappLink(student.phone)}?text=${encodeURIComponent(message)}`;
+      return `${whatsappLink(student.phone)}?text=${encodeURIComponent(voucherShareMessage(transactionId))}`;
     }
 
     const storage = {
@@ -2598,6 +2617,20 @@
 
     function currentPack(student) {
       return [...student.packs].sort((a, b) => dateValue(b.purchaseDate) - dateValue(a.purchaseDate))[0] || null;
+    }
+
+    // Clases ya descontadas contra un voucher puntual. Las asistencias guardan
+    // el transactionId del pack con el que se escanearon.
+    function voucherUsedClasses(student, pack) {
+      const attendance = Array.isArray(student.attendance) ? student.attendance : [];
+      return attendance.filter((entry) => entry.transactionId === pack.id).length;
+    }
+
+    // Vouchers con clases sin usar: son los que siguen vigentes para el alumno.
+    function pendingVouchers(student) {
+      return student.packs
+        .filter((pack) => !pack.hidden)
+        .filter((pack) => voucherUsedClasses(student, pack) < Number(pack.classCount || 0));
     }
 
     function studentAdjustments(student) {
@@ -3251,7 +3284,7 @@
                   <span class="sep">|</span>
                   <span>Access Pass</span>
                 </p>
-                <h4 class="ticket-title">Voucher académico</h4>
+                <h4 class="ticket-title">Voucher</h4>
                 <p class="ticket-subtitle">Control de asistencia y saldo de clases</p>
               </div>
               <div class="ticket-mark">M</div>
@@ -3336,16 +3369,37 @@
             </div>
 
             <div class="divider"></div>
-            <div class="panel-head"><h4 class="title-section">Packs</h4></div>
-            ${student.packs.filter((pack) => !pack.hidden).map((pack) => `
-              <div class="row" style="grid-template-columns: minmax(0,1fr) auto">
-                <div class="min-w-0">
-                  <p class="truncate text-sm font-bold">${sanitize(pack.packLabel)}</p>
-                  <p class="mono mt-0.5 text-xs uppercase text-muted">${formatDate(pack.purchaseDate)}</p>
-                </div>
-                <span class="mono text-sm font-bold">${money.format(pack.amount)}</span>
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Packs comprados</span>
+                <h4 class="title-section mt-1">Vouchers</h4>
               </div>
-            `).join("") || `<div class="empty-state">Sin packs visibles.</div>`}
+              ${pendingVouchers(student).length
+                ? `<span class="badge badge-amber">${pendingVouchers(student).length} pendiente${pendingVouchers(student).length === 1 ? "" : "s"}</span>`
+                : `<span class="badge badge-green">Al día</span>`}
+            </div>
+            ${student.packs.filter((pack) => !pack.hidden).map((pack) => {
+              const used = voucherUsedClasses(student, pack);
+              const left = Math.max(0, Number(pack.classCount || 0) - used);
+              const isPending = left > 0;
+              return `
+                <div class="row row-voucher">
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-bold">${sanitize(pack.packLabel)}</p>
+                    <p class="mono mt-0.5 text-xs uppercase text-muted">${formatShortDate(pack.purchaseDate)} · ${money.format(pack.amount)} · ${used}/${pack.classCount} usadas</p>
+                  </div>
+                  <span class="badge ${isPending ? "badge-amber" : ""}">${isPending ? `${left} sin usar` : "Completo"}</span>
+                  <div class="flex justify-end gap-1">
+                    <button class="btn btn-ghost btn-sm" data-open-voucher="${pack.id}" title="Ver el voucher y su QR">
+                      <i data-lucide="qr-code" class="h-3.5 w-3.5"></i>Ver
+                    </button>
+                    <button class="btn btn-teal btn-sm" data-send-voucher="${pack.id}" title="Enviar este voucher por WhatsApp">
+                      <i data-lucide="message-circle" class="h-3.5 w-3.5"></i>Enviar
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("") || `<div class="empty-state">Todavía no tiene vouchers. Cargale un pack desde la vista Packs.</div>`}
 
             <div class="divider"></div>
             <div class="panel-head">
@@ -4060,7 +4114,7 @@
       drawTracked(ctx, "|", PAD + 250, 74, `500 12px ${VOUCHER_MONO}`, "rgba(255,255,255,0.25)", 0);
       drawTracked(ctx, "ACCESS PASS", PAD + 274, 74, `500 12px ${VOUCHER_MONO}`, "rgba(255,255,255,0.5)", 3.2);
 
-      drawFitted(ctx, "VOUCHER ACADÉMICO", PAD, 148, LEFT_RIGHT - PAD - 90, 800, 52, VOUCHER_SANS, "#FFFFFF");
+      drawFitted(ctx, "VOUCHER", PAD, 152, LEFT_RIGHT - PAD - 90, 800, 60, VOUCHER_SANS, "#FFFFFF");
       drawTracked(ctx, "CONTROL DE ASISTENCIA Y SALDO DE CLASES", PAD, 180, `400 12px ${VOUCHER_MONO}`, "rgba(255,255,255,0.45)", 1.8);
 
       // Monograma
@@ -4142,28 +4196,39 @@
       return new Promise((resolve) => canvas.toBlob(resolve, "image/png", 0.96));
     }
 
-    async function buildVoucherImageFile() {
-      const canvas = await captureVoucherCanvas();
+    // Guardamos la imagen ya generada: compartir exige un gesto reciente del
+    // usuario y generar el PNG en el click consumia ese permiso.
+    async function buildVoucherImageFile(transactionId = state.lastVoucherTransactionId) {
+      const cached = state.voucherImage;
+      if (cached && cached.transactionId === transactionId) return cached;
+      const canvas = await captureVoucherCanvas(transactionId);
       const blob = await canvasToBlob(canvas);
       if (!blob) throw new Error("No se pudo generar la imagen del voucher.");
-      return {
-        file: new File([blob], `voucher-${state.lastVoucherTransactionId || "matematiks"}.png`, { type: "image/png" }),
+      const built = {
+        transactionId,
+        file: new File([blob], `voucher-${transactionId || "matematiks"}.png`, { type: "image/png" }),
         dataUrl: canvas.toDataURL("image/png")
       };
+      state.voucherImage = built;
+      return built;
     }
 
     async function refreshVoucherImagePreview(transactionId = state.lastVoucherTransactionId) {
       const image = document.getElementById("voucherImagePreview");
-      if (!image) return;
-      image.removeAttribute("src");
-      image.alt = "Generando voucher Matematiks";
+      state.voucherImage = null;
+      if (image) {
+        image.removeAttribute("src");
+        image.alt = "Generando voucher Matematiks";
+      }
       try {
-        const canvas = await captureVoucherCanvas(transactionId);
-        image.src = canvas.toDataURL("image/png");
-        image.alt = "Voucher Matematiks listo para enviar";
+        const { dataUrl } = await buildVoucherImageFile(transactionId);
+        if (image) {
+          image.src = dataUrl;
+          image.alt = "Voucher Matematiks listo para enviar";
+        }
       } catch (error) {
         console.error(error);
-        image.alt = "No se pudo previsualizar el voucher";
+        if (image) image.alt = "No se pudo previsualizar el voucher";
       }
     }
 
@@ -4189,46 +4254,63 @@
       }
     }
 
-    async function sendVoucherWhatsApp() {
-      const button = document.getElementById("sendVoucherWhatsAppBtn");
-      const originalText = button.innerHTML;
-      const link = voucherWhatsAppLink();
+    async function sendVoucherWhatsApp(transactionId = state.lastVoucherTransactionId, trigger = null) {
+      const button = trigger || document.getElementById("sendVoucherWhatsAppBtn");
+      const originalText = button ? button.innerHTML : "";
+      const link = voucherWhatsAppLink(transactionId);
       if (!link) {
         alert("Primero generá o abrí un voucher.");
         return;
       }
       try {
-        button.disabled = true;
-        button.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i> Preparando...`;
-        renderIcons();
-        const { file, dataUrl } = await buildVoucherImageFile();
+        if (button) {
+          button.disabled = true;
+          button.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i> Preparando...`;
+          renderIcons();
+        }
+        const { file, dataUrl } = await buildVoucherImageFile(transactionId);
+
+        // 1) Compartir el archivo: es el UNICO camino que entrega la imagen.
+        //    Si funciona no abrimos wa.me, porque eso agregaba un chat aparte
+        //    con el texto suelto ademas del voucher ya enviado.
+        const shareData = {
+          title: "Voucher Matematiks Clases",
+          text: voucherShareMessage(transactionId),
+          files: [file]
+        };
+        if (navigator.canShare && navigator.canShare(shareData) && navigator.share) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (shareError) {
+            // El usuario cancelo el selector: no seguimos con los planes B.
+            if (shareError && shareError.name === "AbortError") return;
+            console.warn("No se pudo compartir el archivo, probamos otra via.", shareError);
+          }
+        }
+
+        // 2) Portapapeles: la imagen queda copiada y hay que pegarla en el chat.
         const copied = await copyVoucherImageToClipboard(file);
         if (copied) {
           window.open(link, "_blank", "noopener,noreferrer");
-          alert("Listo: copiamos la imagen del voucher y abrimos el WhatsApp del alumno. En el chat, pegala y enviala.");
+          alert("Copiamos el voucher y abrimos el chat del alumno.\n\nPara enviarlo: hacé clic en el campo del mensaje y pegá con Ctrl+V, después Enter.");
           return;
         }
-        const shareData = {
-          title: "Voucher Matematiks Clases",
-          text: "Te envio el voucher de Matematiks Clases.",
-          files: [file]
-        };
-        if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
-          await navigator.share(shareData);
-          window.open(link, "_blank", "noopener,noreferrer");
-          return;
-        }
+
+        // 3) Ultimo recurso: descargar la imagen y adjuntarla a mano.
         downloadDataUrl(file.name, dataUrl);
         window.open(link, "_blank", "noopener,noreferrer");
-        alert("Tu navegador no permite adjuntar la foto automaticamente. Descargamos la imagen y abrimos el WhatsApp del alumno para que la adjuntes.");
+        alert("Tu navegador no deja adjuntar la foto solo.\n\nDescargamos el voucher y abrimos el chat del alumno: adjuntalo con el clip.");
       } catch (error) {
         console.error(error);
         window.open(link, "_blank", "noopener,noreferrer");
         alert("No se pudo compartir la foto automaticamente. Abrimos WhatsApp con el mensaje del voucher.");
       } finally {
-        button.disabled = false;
-        button.innerHTML = originalText;
-        renderIcons();
+        if (button) {
+          button.disabled = false;
+          button.innerHTML = originalText;
+          renderIcons();
+        }
       }
     }
 
@@ -4256,7 +4338,7 @@
       });
       document.getElementById("studentSearch").addEventListener("input", renderStudentsTable);
       document.getElementById("downloadVoucherBtn").addEventListener("click", downloadVoucher);
-      document.getElementById("sendVoucherWhatsAppBtn").addEventListener("click", sendVoucherWhatsApp);
+      document.getElementById("sendVoucherWhatsAppBtn").addEventListener("click", (event) => sendVoucherWhatsApp(state.lastVoucherTransactionId, event.currentTarget));
       document.getElementById("printVoucherBtn").addEventListener("click", () => window.print());
       document.getElementById("downloadCanvasBtn").addEventListener("click", () => {
         html2canvas(document.getElementById("socialCanvas"), { backgroundColor: null, scale: 2 }).then((canvas) => {
@@ -4297,6 +4379,7 @@
         const profileButton = event.target.closest("[data-view-student]");
         const deleteButton = event.target.closest("[data-delete-student]");
         const voucherButton = event.target.closest("[data-open-voucher]");
+        const sendVoucherButton = event.target.closest("[data-send-voucher]");
         const hidePackButton = event.target.closest("[data-hide-pack]");
         const hideAttendanceButton = event.target.closest("[data-hide-attendance]");
         const togglePackGroupButton = event.target.closest("[data-toggle-pack-group]");
@@ -4311,6 +4394,12 @@
         if (profileButton) renderProfile(profileButton.dataset.viewStudent);
         if (deleteButton) deleteStudent(deleteButton.dataset.deleteStudent);
         if (voucherButton) renderVoucher(voucherButton.dataset.openVoucher);
+        if (sendVoucherButton) {
+          // Enviar desde el perfil sin abrir el modal del voucher.
+          state.lastVoucherTransactionId = sendVoucherButton.dataset.sendVoucher;
+          renderVoucherCard("voucherCapture", state.lastVoucherTransactionId);
+          sendVoucherWhatsApp(sendVoucherButton.dataset.sendVoucher, sendVoucherButton);
+        }
         if (hidePackButton) hidePack(hidePackButton.dataset.hidePack);
         if (hideAttendanceButton) hideAttendance(hideAttendanceButton.dataset.hideAttendance);
         if (togglePackGroupButton) {
